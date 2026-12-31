@@ -1,5 +1,6 @@
 import { BottomTabs } from "@/components/mobile/MobileChrome";
 import type { AlertItem } from "@/data/types";
+import { useMockRunScenario } from "@/notifications/MockRunScenario";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -12,8 +13,30 @@ const kindColors = {
 
 export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
   const [filter, setFilter] = useState<"All" | "Unread">("All");
+  const {
+    permissionStatus,
+    scenarioActive,
+    enableNotifications,
+    openNotificationSettings,
+  } = useMockRunScenario();
+
+  const scenarioAlert: AlertItem = {
+    id: "mock-run-failed",
+    kind: "run",
+    timestamp: "Just now",
+    title: "R-0139 (Somatic tumour-only) failed: 1 test needs review.",
+    detail: "The affected test stopped at Mark duplicates.",
+    unread: true,
+    targetId: "R-0139",
+  };
+
+  const currentAlerts = scenarioActive
+    ? [scenarioAlert, ...alerts.filter((alert) => alert.targetId !== "R-0139")]
+    : alerts;
   const visible =
-    filter === "Unread" ? alerts.filter((alert) => alert.unread) : alerts;
+    filter === "Unread"
+      ? currentAlerts.filter((alert) => alert.unread)
+      : currentAlerts;
 
   const openAlert = (alert: AlertItem) => {
     if (alert.kind === "run" && alert.targetId) {
@@ -28,6 +51,39 @@ export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
 
   return (
     <View style={styles.screen}>
+      <View style={styles.permissionCard}>
+        <View>
+          <Text style={styles.permissionTitle}>Push notifications</Text>
+          <Text style={styles.permissionDetail}>
+            {permissionStatus === "loading" && "Checking permission"}
+            {permissionStatus === "undetermined" &&
+              "Off — choose when to enable them"}
+            {permissionStatus === "granted" &&
+              "On — run failures will appear here"}
+            {permissionStatus === "denied" &&
+              "Off — you can still review runs in the app"}
+          </Text>
+        </View>
+        {permissionStatus === "undetermined" && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void enableNotifications()}
+            style={styles.permissionButton}
+          >
+            <Text style={styles.permissionButtonText}>Turn on</Text>
+          </Pressable>
+        )}
+        {permissionStatus === "denied" && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void openNotificationSettings()}
+            style={styles.permissionButton}
+          >
+            <Text style={styles.permissionButtonText}>Settings</Text>
+          </Pressable>
+        )}
+      </View>
+
       <View style={styles.segmented}>
         {(["All", "Unread"] as const).map((item) => (
           <Pressable
@@ -87,6 +143,37 @@ export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0F1D1F" },
+  permissionCard: {
+    backgroundColor: "#19292C",
+    borderRadius: 12,
+    marginHorizontal: 16,
+    marginTop: 8,
+    padding: 16,
+    marginBottom: 12,
+  },
+  permissionTitle: {
+    color: "#E7EEEB",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  permissionDetail: {
+    color: "#B9C7C3",
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 4,
+  },
+  permissionButton: {
+    backgroundColor: "#FFB35C",
+    borderRadius: 8,
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  permissionButtonText: {
+    color: "#0F1D1F",
+    fontWeight: "700",
+    textAlign: "center",
+  },
   segmented: {
     backgroundColor: "#19292C",
     borderRadius: 12,
