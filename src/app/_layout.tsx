@@ -1,6 +1,12 @@
 import { MockRunScenarioProvider } from "@/notifications/MockRunScenario";
 import * as Notifications from "expo-notifications";
-import { DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
+import {
+  DefaultTheme,
+  router,
+  Stack,
+  ThemeProvider,
+  type Href,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
 
@@ -22,12 +28,14 @@ export default function RootLayout() {
     const responseId = lastNotificationResponse.notification.request.identifier;
     const url = lastNotificationResponse.notification.request.content.data?.url;
 
-    if (url === "/runs/R-0139" && routedResponseId.current !== responseId) {
+    if (
+      typeof url === "string" &&
+      url.startsWith("/") &&
+      !url.startsWith("//") &&
+      routedResponseId.current !== responseId
+    ) {
       routedResponseId.current = responseId;
-      router.replace({
-        pathname: "/runs/[runId]",
-        params: { runId: "R-0139" },
-      });
+      router.replace(url as Href);
     }
   }, [lastNotificationResponse]);
 
