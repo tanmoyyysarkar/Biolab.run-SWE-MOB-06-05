@@ -9,6 +9,10 @@ export function BottomTabs({
   active?: (typeof bottomTabs)[number];
 }) {
   const destination = (tab: (typeof bottomTabs)[number]) => {
+    if (tab === active) {
+      return;
+    }
+
     if (tab === "Runs") {
       router.push("/runs/RUN-2407");
     } else if (tab === "Loads") {
