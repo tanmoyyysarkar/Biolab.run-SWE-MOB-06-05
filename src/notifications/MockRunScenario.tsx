@@ -1,3 +1,5 @@
+import type { AlertPayload } from "@/data/types";
+import { mockRunAlert } from "@/notifications/mockRunAlert";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
 import {
@@ -26,10 +28,6 @@ const MockScenarioContext = createContext<MockScenarioContextValue | null>(
   null,
 );
 
-const MOCK_RUN_ID = "R-0139";
-const MOCK_RUN_DESCRIPTION =
-  "Somatic tumour-only test failed at Mark duplicates; 1 sample needs review.";
-
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: true,
@@ -47,10 +45,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   const scheduled = useRef(false);
 
   // This generates a failure notification after 10s of opening the app
-  const scheduleFailureNotification = async (
-    runId: string,
-    description: string,
-  ) => {
+  const scheduleAlertNotification = async (alert: AlertPayload) => {
     if (scheduled.current) return;
 
     const permissions = await Notifications.getPermissionsAsync();
@@ -59,9 +54,13 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     try {
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Run needs attention",
-          body: `${description} Open run ${runId} to review it.`,
-          data: { url: `/runs/${runId}` },
+          title: alert.title,
+          body: alert.body || alert.title,
+          data: {
+            alertId: alert.id,
+            type: alert.type,
+            ...(alert.targetId ? { targetId: alert.targetId } : {}),
+          },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -83,7 +82,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
 
       if (result.granted) {
         setPermissionStatus("granted");
-        await scheduleFailureNotification(MOCK_RUN_ID, MOCK_RUN_DESCRIPTION);
+        await scheduleAlertNotification(mockRunAlert);
       } else if (result.status === Notifications.PermissionStatus.DENIED) {
         setPermissionStatus("denied");
       } else {
@@ -107,7 +106,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     const result = await Notifications.requestPermissionsAsync();
     if (result.granted) {
       setPermissionStatus("granted");
-      await scheduleFailureNotification(MOCK_RUN_ID, MOCK_RUN_DESCRIPTION);
+      await scheduleAlertNotification(mockRunAlert);
     } else if (result.status === Notifications.PermissionStatus.DENIED) {
       setPermissionStatus("denied");
     } else {

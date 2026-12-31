@@ -6,12 +6,17 @@ export default function SampleRoute() {
   const { sampleId } = useLocalSearchParams<{ sampleId: string }>();
 
   const steps = [
-    { name: "Sample QC", status: "Complete", time: "14:02", tone: "done" },
-    { name: "Read alignment", status: "Complete", time: "14:17", tone: "done" },
+    { name: "Trim reads", status: "Complete", time: "12:40", tone: "done" },
     {
-      name: "Variant calling",
+      name: "Align to GRCh38",
+      status: "Complete",
+      time: "12:45",
+      tone: "done",
+    },
+    {
+      name: "Mark duplicates",
       status: "Failed",
-      time: "14:32",
+      time: "12:47",
       tone: "failed",
     },
   ] as const;
@@ -22,7 +27,7 @@ export default function SampleRoute() {
         <Text style={styles.title}>Sample {sampleId}</Text>
         <View style={styles.notice}>
           <Text style={styles.noticeTitle}>
-            Variant calling stopped before completion.
+            Processing failed at Mark duplicates.
           </Text>
           <Text style={styles.noticeDetail}>
             Review the step log on the web.

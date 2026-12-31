@@ -1,5 +1,7 @@
 import type { RunDetail } from "./types";
 
+export const mockAffectedSampleId = "TUM-139";
+
 export const mockRuns: Record<string, RunDetail> = {
   "R-0139": {
     id: "R-0139",
@@ -11,7 +13,11 @@ export const mockRuns: Record<string, RunDetail> = {
     skippedText:
       "Skipped means an earlier result was reused without a new computation.",
     clearedSummary: "3 of 24 samples cleared every step",
-    affectedSample: { id: "TUM-139", step: "Mark duplicates", time: "12:47" },
+    affectedSample: {
+      id: mockAffectedSampleId,
+      step: "Mark duplicates",
+      time: "12:47",
+    },
     steps: [
       {
         number: "1.",

@@ -1,17 +1,20 @@
 import { BottomTabs } from "@/components/mobile/MobileChrome";
-import type { AlertItem } from "@/data/types";
+import type { AlertPayload } from "@/data/types";
+import { getAlertDestination } from "@/navigation/alertDestination";
 import { useMockRunScenario } from "@/notifications/MockRunScenario";
-import { router } from "expo-router";
+import { mockRunAlert } from "@/notifications/mockRunAlert";
+import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-const kindColors = {
-  sequencing: "#70A9C7",
-  run: "#FFB35C",
+const typeColors = {
+  loads: "#70A9C7",
+  runs: "#FFB35C",
+  samples: "#FF8178",
   credits: "#70A9C7",
 };
 
-export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
+export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
   const [filter, setFilter] = useState<"All" | "Unread">("All");
   const {
     permissionStatus,
@@ -20,34 +23,37 @@ export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
     openNotificationSettings,
   } = useMockRunScenario();
 
-  const scenarioAlert: AlertItem = {
-    id: "mock-run-failed",
-    kind: "run",
-    timestamp: "Just now",
-    title: "R-0139 (Somatic tumour-only) failed: 1 test needs review.",
-    detail: "The affected test stopped at Mark duplicates.",
-    unread: true,
-    targetId: "R-0139",
-  };
-
   const currentAlerts = scenarioActive
-    ? [scenarioAlert, ...alerts.filter((alert) => alert.targetId !== "R-0139")]
+    ? [
+        mockRunAlert,
+        ...alerts.filter(
+          (alert) =>
+            getAlertDestination(alert.type, alert.targetId) !==
+            getAlertDestination(mockRunAlert.type, mockRunAlert.targetId),
+        ),
+      ]
     : alerts;
   const visible =
     filter === "Unread"
-      ? currentAlerts.filter((alert) => alert.unread)
+      ? currentAlerts.filter((alert) => alert.readAt === null)
       : currentAlerts;
 
-  const openAlert = (alert: AlertItem) => {
-    if (alert.kind === "run" && alert.targetId) {
-      router.push(`/runs/${alert.targetId}`);
-    } else if (alert.kind === "sequencing" && alert.targetId) {
-      router.push(`/loads/${alert.targetId}`);
-    }
+  const formatTimestamp = (createdAt: string) =>
+    new Date(createdAt).toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+  const openAlert = (alert: AlertPayload) => {
+    const url = getAlertDestination(alert.type, alert.targetId);
+    if (url) router.push(url as Href);
   };
 
-  const isInteractive = (alert: AlertItem) =>
-    alert.kind === "run" || alert.kind === "sequencing";
+  const isInteractive = (alert: AlertPayload) =>
+    getAlertDestination(alert.type, alert.targetId) !== null;
 
   return (
     <View style={styles.screen}>
@@ -115,23 +121,30 @@ export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
           >
             <View style={styles.rowTop}>
               <View style={styles.rowTitleArea}>
-                {alert.unread ? (
+                {alert.readAt === null ? (
                   <View
                     style={[
                       styles.dot,
-                      { backgroundColor: kindColors[alert.kind] },
+                      { backgroundColor: typeColors[alert.type] },
                     ]}
                   />
                 ) : null}
-                <Text style={[styles.timestamp, !alert.unread && styles.muted]}>
-                  {alert.timestamp}
+                <Text
+                  style={[
+                    styles.timestamp,
+                    alert.readAt !== null && styles.muted,
+                  ]}
+                >
+                  {formatTimestamp(alert.createdAt)}
                 </Text>
               </View>
-              {alert.unread ? <Text style={styles.unreadMark}>•</Text> : null}
+              {alert.readAt === null ? (
+                <Text style={styles.unreadMark}>•</Text>
+              ) : null}
             </View>
             <Text style={styles.title}>{alert.title}</Text>
-            {alert.detail ? (
-              <Text style={styles.detail}>{alert.detail}</Text>
+            {alert.body ? (
+              <Text style={styles.detail}>{alert.body}</Text>
             ) : null}
           </Pressable>
         ))}

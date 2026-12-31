@@ -1,3 +1,4 @@
+import { getAlertDestination } from "@/navigation/alertDestination";
 import { MockRunScenarioProvider } from "@/notifications/MockRunScenario";
 import * as Notifications from "expo-notifications";
 import {
@@ -26,14 +27,10 @@ export default function RootLayout() {
     if (!lastNotificationResponse) return;
 
     const responseId = lastNotificationResponse.notification.request.identifier;
-    const url = lastNotificationResponse.notification.request.content.data?.url;
+    const data = lastNotificationResponse.notification.request.content.data;
+    const url = getAlertDestination(data?.type, data?.targetId);
 
-    if (
-      typeof url === "string" &&
-      url.startsWith("/") &&
-      !url.startsWith("//") &&
-      routedResponseId.current !== responseId
-    ) {
+    if (url && routedResponseId.current !== responseId) {
       routedResponseId.current = responseId;
       router.replace(url as Href);
     }

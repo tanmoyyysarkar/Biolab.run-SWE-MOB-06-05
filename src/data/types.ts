@@ -25,16 +25,16 @@ export type RunDetail = {
   steps: PipelineStep[];
 };
 
-export type AlertKind = "sequencing" | "run" | "credits";
+export type AlertType = "runs" | "loads" | "samples" | "credits";
 
-export type AlertItem = {
+export type AlertPayload = {
   id: string;
-  kind: AlertKind;
-  timestamp: string;
-  title: string;
-  detail: string;
-  unread: boolean;
+  type: AlertType;
   targetId?: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
 };
 
 export type LoadDetail = {
