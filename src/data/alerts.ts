@@ -1,4 +1,3 @@
-import { mockAffectedSampleId } from "./runs";
 import type { AlertPayload } from "./types";
 
 export const mockAlerts: AlertPayload[] = [
@@ -10,16 +9,6 @@ export const mockAlerts: AlertPayload[] = [
     body: "",
     readAt: null,
     targetId: "SR-0005",
-  },
-  {
-    id: "2",
-    type: "runs",
-    createdAt: "2026-12-20T12:47:00Z",
-    title:
-      "R-0139 (Somatic tumour-only) is running and 1 sample failed at Mark duplicates.",
-    body: "",
-    readAt: null,
-    targetId: "R-0139",
   },
   {
     id: "3",
@@ -39,14 +28,6 @@ export const mockAlerts: AlertPayload[] = [
     readAt: null,
   },
   {
-    id: "8",
-    type: "samples",
-    createdAt: "2026-12-20T12:47:00Z",
-    title: `Sample ${mockAffectedSampleId} failed at Mark duplicates.`,
-    body: "Review the failed step before continuing the run.",
-    readAt: null,
-    targetId: mockAffectedSampleId,
-  },
   {
     id: "5",
     type: "runs",

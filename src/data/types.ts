@@ -1,5 +1,5 @@
 export type PipelineStep = {
-  number: string;
+  number: number;
   name: string;
   progress: number;
   complete: number;

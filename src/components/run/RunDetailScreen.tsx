@@ -105,7 +105,7 @@ export function RunDetailScreen({ run }: { run: RunDetail }) {
             >
               <View style={styles.stepHeading}>
                 <Text style={styles.stepName}>
-                  {step.number} {step.name}
+                  {step.number}. {step.name}
                 </Text>
                 <Text style={styles.progressText}>{step.progress}%</Text>
               </View>

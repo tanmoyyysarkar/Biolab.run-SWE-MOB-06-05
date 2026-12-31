@@ -1,5 +1,5 @@
 export type PipelineStep = {
-  number: string;
+  number: number;
   name: string;
   progress: number;
   complete: number;
@@ -72,7 +72,7 @@ export const mockRun: RunDetail = {
   },
   steps: [
     {
-      number: "1.",
+      number: 1,
       name: "Trim reads",
       progress: 100,
       complete: 24,
@@ -80,7 +80,7 @@ export const mockRun: RunDetail = {
       waiting: 0,
     },
     {
-      number: "2.",
+      number: 2,
       name: "Align to GRCh38",
       progress: 83,
       complete: 20,
@@ -88,7 +88,7 @@ export const mockRun: RunDetail = {
       waiting: 4,
     },
     {
-      number: "3.",
+      number: 3,
       name: "Mark duplicates",
       progress: 58,
       complete: 14,
@@ -96,7 +96,7 @@ export const mockRun: RunDetail = {
       waiting: 4,
     },
     {
-      number: "4.",
+      number: 4,
       name: "Call variants",
       progress: 25,
       complete: 6,
@@ -105,7 +105,7 @@ export const mockRun: RunDetail = {
       failed: 1,
     },
     {
-      number: "5.",
+      number: 5,
       name: "Annotate",
       progress: 0,
       complete: 0,
