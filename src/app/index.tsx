@@ -1,17 +1,6 @@
-import { Text, View, StyleSheet } from "react-native";
+import { AlertsScreen } from "@/components/alerts/AlertsScreen";
+import { mockAlerts } from "@/data/mockMobile";
 
-export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+export default function IndexRoute() {
+  return <AlertsScreen alerts={mockAlerts} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
