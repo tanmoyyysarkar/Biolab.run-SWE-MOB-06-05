@@ -27,6 +27,8 @@ const MockScenarioContext = createContext<MockScenarioContextValue | null>(
 );
 
 const MOCK_RUN_ID = "R-0139";
+const MOCK_RUN_DESCRIPTION =
+  "Somatic tumour-only test failed at Mark duplicates; 1 sample needs review.";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -44,7 +46,11 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   const scenarioTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scheduled = useRef(false);
 
-  const scheduleFailureNotification = async () => {
+  // This generates a failure notification after 10s of opening the app
+  const scheduleFailureNotification = async (
+    runId: string,
+    description: string,
+  ) => {
     if (scheduled.current) return;
 
     const permissions = await Notifications.getPermissionsAsync();
@@ -54,8 +60,8 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: "Run needs attention",
-          body: "A test failed. Open BioLab.run to review the run.",
-          data: { url: `/runs/${MOCK_RUN_ID}` },
+          body: `${description} Open run ${runId} to review it.`,
+          data: { url: `/runs/${runId}` },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -77,7 +83,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
 
       if (result.granted) {
         setPermissionStatus("granted");
-        await scheduleFailureNotification();
+        await scheduleFailureNotification(MOCK_RUN_ID, MOCK_RUN_DESCRIPTION);
       } else if (result.status === Notifications.PermissionStatus.DENIED) {
         setPermissionStatus("denied");
       } else {
@@ -101,7 +107,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     const result = await Notifications.requestPermissionsAsync();
     if (result.granted) {
       setPermissionStatus("granted");
-      await scheduleFailureNotification();
+      await scheduleFailureNotification(MOCK_RUN_ID, MOCK_RUN_DESCRIPTION);
     } else if (result.status === Notifications.PermissionStatus.DENIED) {
       setPermissionStatus("denied");
     } else {
