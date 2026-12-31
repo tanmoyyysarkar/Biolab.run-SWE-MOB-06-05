@@ -1,4 +1,4 @@
-import type { PipelineStep, RunDetail } from "@/data/mockMobile";
+import type { PipelineStep, RunDetail } from "@/data/types";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 

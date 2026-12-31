@@ -1,3 +1,5 @@
+import { firstLoad } from "@/data/loads";
+import { firstRun } from "@/data/runs";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -14,9 +16,9 @@ export function BottomTabs({
     }
 
     if (tab === "Runs") {
-      router.push("/runs/RUN-2407");
+      router.push(`/runs/${firstRun.id}`);
     } else if (tab === "Loads") {
-      router.push("/loads/0007");
+      router.push(`/loads/${firstLoad.id}`);
     } else {
       router.push("/");
     }

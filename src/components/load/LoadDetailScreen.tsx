@@ -1,5 +1,5 @@
 import { BottomTabs } from "@/components/mobile/MobileChrome";
-import type { LoadDetail } from "@/data/mockMobile";
+import type { LoadDetail } from "@/data/types";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 function MetricRow({
@@ -31,12 +31,6 @@ export function LoadDetailScreen({ load }: { load: LoadDetail }) {
     <View style={styles.container}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <View style={styles.headerCard}>
-          <Text style={styles.kicker}>Sequencing</Text>
-          <View style={styles.statusRow}>
-            <View style={styles.statusRing}>
-              <View style={styles.statusDot} />
-            </View>
-          </View>
           <Text style={styles.title}>Run</Text>
           <MetricRow label="Sequencer" value={load.instrument} strong />
           <MetricRow label="Started" value={load.started} />
@@ -87,23 +81,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     padding: 16,
   },
-  kicker: { color: "#4D6A72", fontSize: 13, fontWeight: "700" },
-  statusRow: { alignItems: "center", height: 54, justifyContent: "center" },
-  statusRing: {
-    alignItems: "center",
-    borderColor: "#B8C6C8",
-    borderRadius: 26,
-    borderWidth: 1,
-    height: 52,
-    justifyContent: "center",
-    width: 52,
-  },
-  statusDot: {
-    backgroundColor: "#26383C",
-    borderRadius: 5,
-    height: 10,
-    width: 10,
-  },
   title: {
     color: "#26383C",
     fontSize: 20,
@@ -136,4 +113,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   progress: { backgroundColor: "#64A8BD", height: 8 },
+  kicker: { color: "#4D6A72", fontSize: 13, fontWeight: "700" },
 });

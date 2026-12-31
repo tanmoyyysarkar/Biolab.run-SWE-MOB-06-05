@@ -39,7 +39,7 @@ export default function RootLayout() {
         <Stack.Screen
           name="loads/[loadId]"
           options={{
-            title: "0007",
+            title: "Load",
             headerStyle: { backgroundColor: "#DDE7EA" },
             headerTintColor: "#26383C",
           }}

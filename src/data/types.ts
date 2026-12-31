@@ -1,0 +1,58 @@
+export type PipelineStep = {
+  number: string;
+  name: string;
+  progress: number;
+  complete: number;
+  running: number;
+  waiting: number;
+  failed?: number;
+};
+
+export type RunDetail = {
+  id: string;
+  name: string;
+  status: "Running" | "Failed" | "Complete";
+  done: number;
+  running: number;
+  queued: number;
+  skippedText: string;
+  clearedSummary: string;
+  affectedSample?: {
+    id: string;
+    step: string;
+    time: string;
+  };
+  steps: PipelineStep[];
+};
+
+export type AlertKind = "sequencing" | "run" | "credits";
+
+export type AlertItem = {
+  id: string;
+  kind: AlertKind;
+  timestamp: string;
+  title: string;
+  detail: string;
+  unread: boolean;
+  targetId?: string;
+};
+
+export type LoadDetail = {
+  id: string;
+  title: string;
+  status: "Loading" | "Complete" | "Failed";
+  instrument: string;
+  started: string;
+  discovery: string;
+  confirmed: string;
+  totalSamples: number;
+  inSheet: number;
+  loaded: number;
+  missing: number;
+  credits: {
+    quoted: string;
+    held: string;
+    charged: string;
+    returned: string;
+  };
+};

@@ -1,5 +1,5 @@
 import { BottomTabs } from "@/components/mobile/MobileChrome";
-import type { AlertItem } from "@/data/mockMobile";
+import type { AlertItem } from "@/data/types";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -16,10 +16,10 @@ export function AlertsScreen({ alerts }: { alerts: AlertItem[] }) {
     filter === "Unread" ? alerts.filter((alert) => alert.unread) : alerts;
 
   const openAlert = (alert: AlertItem) => {
-    if (alert.kind === "run") {
-      router.push("/runs/RUN-2407");
-    } else if (alert.kind === "sequencing") {
-      router.push("/loads/0007");
+    if (alert.kind === "run" && alert.targetId) {
+      router.push(`/runs/${alert.targetId}`);
+    } else if (alert.kind === "sequencing" && alert.targetId) {
+      router.push(`/loads/${alert.targetId}`);
     }
   };
 

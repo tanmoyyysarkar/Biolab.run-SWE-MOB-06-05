@@ -45,7 +45,7 @@ export default function SampleRoute() {
           </View>
         ))}
       </ScrollView>
-      <BottomTabs active="Loads" />
+      <BottomTabs active="Runs" />
     </View>
   );
 }

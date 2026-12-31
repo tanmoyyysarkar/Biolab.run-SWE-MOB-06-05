@@ -1,16 +1,10 @@
 import { RunDetailScreen } from "@/components/run/RunDetailScreen";
-import { mockRun } from "@/data/mockMobile";
+import { firstRun, mockRuns } from "@/data/runs";
 import { useLocalSearchParams } from "expo-router";
 
 export default function RunRoute() {
   const { runId } = useLocalSearchParams<{ runId: string }>();
+  const run = mockRuns[runId] ?? firstRun;
 
-  return (
-    <RunDetailScreen
-      run={{
-        ...mockRun,
-        id: runId || mockRun.id,
-      }}
-    />
-  );
+  return <RunDetailScreen run={run} />;
 }
