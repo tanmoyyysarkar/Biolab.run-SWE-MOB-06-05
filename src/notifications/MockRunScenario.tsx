@@ -10,7 +10,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 
 export type NotificationPermissionStatus =
   | "loading"
@@ -39,12 +39,25 @@ Notifications.setNotificationHandler({
   }),
 });
 
+const mapPermissionStatus = (
+  result: Notifications.NotificationPermissionsStatus,
+): { status: NotificationPermissionStatus; showIndicator: boolean } => {
+  if (result.granted) {
+    return { status: "granted", showIndicator: false };
+  }
+  if (result.status === Notifications.PermissionStatus.DENIED) {
+    return { status: "denied", showIndicator: true };
+  }
+  return { status: "undetermined", showIndicator: true };
+};
+
 export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   const [permissionStatus, setPermissionStatus] =
     useState<NotificationPermissionStatus>("loading");
   const [showNotificationOffIndicator, setShowNotificationOffIndicator] =
     useState(false);
   const notificationDelivered = useRef(false);
+  const hasRequestedOnLaunch = useRef(false);
 
   const presentMockNotification = async (alert: AlertPayload) => {
     if (notificationDelivered.current) return;
@@ -81,18 +94,17 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     return () => clearTimeout(scenarioTimer);
   }, []);
 
+  const applyPermissionResult = (
+    result: Notifications.NotificationPermissionsStatus,
+  ) => {
+    const { status, showIndicator } = mapPermissionStatus(result);
+    setPermissionStatus(status);
+    setShowNotificationOffIndicator(showIndicator);
+  };
+
   const enableNotifications = async () => {
     const result = await Notifications.requestPermissionsAsync();
-    if (result.granted) {
-      setPermissionStatus("granted");
-      setShowNotificationOffIndicator(false);
-    } else if (result.status === Notifications.PermissionStatus.DENIED) {
-      setPermissionStatus("denied");
-      setShowNotificationOffIndicator(true);
-    } else {
-      setPermissionStatus("undetermined");
-      setShowNotificationOffIndicator(true);
-    }
+    applyPermissionResult(result);
   };
 
   const openNotificationSettings = async () => {
@@ -107,19 +119,26 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     let mounted = true;
 
     const refreshPermission = async () => {
-      const result = await Notifications.getPermissionsAsync();
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync("default", {
+          name: "Run alerts",
+          importance: Notifications.AndroidImportance.HIGH,
+        });
+      }
+
+      let result = await Notifications.getPermissionsAsync();
       if (!mounted) return;
 
-      if (result.granted) {
-        setPermissionStatus("granted");
-        setShowNotificationOffIndicator(false);
-      } else if (result.status === Notifications.PermissionStatus.DENIED) {
-        setPermissionStatus("denied");
-        setShowNotificationOffIndicator(true);
-      } else {
-        setPermissionStatus("undetermined");
-        setShowNotificationOffIndicator(true);
+      if (
+        !hasRequestedOnLaunch.current &&
+        result.status === Notifications.PermissionStatus.UNDETERMINED
+      ) {
+        hasRequestedOnLaunch.current = true;
+        result = await Notifications.requestPermissionsAsync();
+        if (!mounted) return;
       }
+
+      applyPermissionResult(result);
     };
 
     void refreshPermission();

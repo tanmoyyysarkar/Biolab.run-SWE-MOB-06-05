@@ -10,7 +10,6 @@ import {
   Stack,
   ThemeProvider,
   useSegments,
-  type Href,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
@@ -77,7 +76,7 @@ export default function RootLayout() {
 
     if (url && routedResponseId.current !== responseId) {
       routedResponseId.current = responseId;
-      router.replace(url as Href);
+      router.replace(url);
     }
   }, [lastNotificationResponse]);
 

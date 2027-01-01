@@ -1,38 +1,38 @@
+import { getSampleById } from "@/data/samples";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function SampleRoute() {
   const { sampleId } = useLocalSearchParams<{ sampleId: string }>();
+  const sample = getSampleById(sampleId);
 
-  const steps = [
-    { name: "Trim reads", status: "Complete", time: "12:40", tone: "done" },
-    {
-      name: "Align to GRCh38",
-      status: "Complete",
-      time: "12:45",
-      tone: "done",
-    },
-    {
-      name: "Mark duplicates",
-      status: "Failed",
-      time: "12:47",
-      tone: "failed",
-    },
-  ] as const;
+  if (!sample) {
+    return (
+      <View style={styles.container}>
+        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+          <Text style={styles.title}>
+            {sampleId ? `Sample ${sampleId}` : "Sample"}
+          </Text>
+          <View style={styles.notice}>
+            <Text style={styles.noticeTitle}>Sample details unavailable.</Text>
+            <Text style={styles.noticeDetail}>
+              Check the run overview or open the web app for full sample logs.
+            </Text>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Sample {sampleId}</Text>
+        <Text style={styles.title}>Sample {sample.id}</Text>
         <View style={styles.notice}>
-          <Text style={styles.noticeTitle}>
-            Processing failed at Mark duplicates.
-          </Text>
-          <Text style={styles.noticeDetail}>
-            Review the step log on the web.
-          </Text>
+          <Text style={styles.noticeTitle}>{sample.noticeTitle}</Text>
+          <Text style={styles.noticeDetail}>{sample.noticeDetail}</Text>
         </View>
-        {steps.map((step) => (
+        {sample.steps.map((step) => (
           <View
             key={step.name}
             style={[styles.step, step.tone === "failed" && styles.failedStep]}

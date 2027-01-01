@@ -56,3 +56,17 @@ export type LoadDetail = {
     returned: string;
   };
 };
+
+export type SampleStep = {
+  name: string;
+  status: "Complete" | "Failed";
+  time: string;
+  tone: "done" | "failed";
+};
+
+export type SampleDetail = {
+  id: string;
+  noticeTitle: string;
+  noticeDetail: string;
+  steps: SampleStep[];
+};

@@ -1,7 +1,7 @@
 import { markAlertRead } from "@/data/fetch";
 import type { AlertPayload, AlertType } from "@/data/types";
 import { getAlertDestination } from "@/navigation/alertDestination";
-import { router, type Href } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -36,7 +36,7 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
     markAlertRead(alert.id);
 
     const url = getAlertDestination(alert.type, alert.targetId);
-    if (url) router.push(url as Href);
+    if (url) router.push(url);
   };
 
   return (
