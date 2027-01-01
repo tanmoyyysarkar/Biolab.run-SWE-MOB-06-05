@@ -28,7 +28,6 @@ export const mockAlerts: AlertPayload[] = [
     readAt: null,
   },
   {
-  {
     id: "5",
     type: "runs",
     createdAt: "2026-12-18T18:00:00Z",

@@ -1,4 +1,4 @@
-import type { RunDetail } from "@/data/types";
+import type { RunDetail } from "./types";
 
 export const mockFailedRun: RunDetail = {
   id: "R-0139",

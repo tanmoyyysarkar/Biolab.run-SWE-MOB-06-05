@@ -1,10 +1,47 @@
 import { LoadDetailScreen } from "@/components/load/LoadDetailScreen";
-import { firstLoad, mockLoads } from "@/data/loads";
+import { fetchLoadById } from "@/data/fetch";
+import type { LoadDetail } from "@/data/types";
 import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 export default function LoadRoute() {
   const { loadId } = useLocalSearchParams<{ loadId: string }>();
-  const load = mockLoads[loadId] ?? firstLoad;
+  const [load, setLoad] = useState<LoadDetail | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
-  return <LoadDetailScreen load={load} />;
+  useEffect(() => {
+    let active = true;
+    setLoaded(false);
+
+    void fetchLoadById(loadId).then((result) => {
+      if (!active) return;
+      setLoad(result);
+      setLoaded(true);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [loadId]);
+
+  if (load) return <LoadDetailScreen load={load} />;
+
+  return (
+    <View style={styles.message}>
+      <Text style={styles.messageText}>
+        {loaded ? "Load not found." : "Loading load..."}
+      </Text>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  message: {
+    alignItems: "center",
+    backgroundColor: "#0F1D1F",
+    flex: 1,
+    justifyContent: "center",
+  },
+  messageText: { color: "#26383C", fontSize: 15 },
+});

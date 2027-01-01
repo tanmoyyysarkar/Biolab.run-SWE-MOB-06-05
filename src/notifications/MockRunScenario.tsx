@@ -3,13 +3,14 @@ import { mockRunAlert } from "@/notifications/mockRunAlert";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
 import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type PropsWithChildren,
+    createContext,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    type PropsWithChildren,
 } from "react";
+import { AppState } from "react-native";
 
 export type NotificationPermissionStatus =
   | "loading"
@@ -38,11 +39,57 @@ Notifications.setNotificationHandler({
 });
 
 export function MockRunScenarioProvider({ children }: PropsWithChildren) {
+  const lastNotificationResponse = Notifications.useLastNotificationResponse();
   const [permissionStatus, setPermissionStatus] =
     useState<NotificationPermissionStatus>("loading");
   const [scenarioActive, setScenarioActive] = useState(false);
-  const scenarioTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scheduled = useRef(false);
+
+  useEffect(() => {
+    const activateScenario = (data: Record<string, unknown> | undefined) => {
+      if (data?.alertId === mockRunAlert.id) setScenarioActive(true);
+    };
+
+    const syncPresentedNotifications = async () => {
+      try {
+        const presented = await Notifications.getPresentedNotificationsAsync();
+        if (
+          presented.some(
+            (notification) =>
+              notification.request.content.data?.alertId === mockRunAlert.id,
+          )
+        ) {
+          setScenarioActive(true);
+        }
+      } catch (error) {
+        console.warn("Could not sync presented notifications", error);
+      }
+    };
+
+    const receivedSubscription = Notifications.addNotificationReceivedListener(
+      (notification) => activateScenario(notification.request.content.data),
+    );
+    const appStateSubscription = AppState.addEventListener(
+      "change",
+      (state) => {
+        if (state === "active") void syncPresentedNotifications();
+      },
+    );
+
+    void syncPresentedNotifications();
+
+    return () => {
+      receivedSubscription.remove();
+      appStateSubscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    activateScenarioFromResponse(
+      lastNotificationResponse?.notification.request.content.data,
+      setScenarioActive,
+    );
+  }, [lastNotificationResponse]);
 
   // This generates a failure notification after 10s of opening the app
   const scheduleAlertNotification = async (alert: AlertPayload) => {
@@ -92,13 +139,8 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
 
     void refreshPermission();
 
-    scenarioTimer.current = setTimeout(() => {
-      if (mounted) setScenarioActive(true);
-    }, 10_000);
-
     return () => {
       mounted = false;
-      if (scenarioTimer.current) clearTimeout(scenarioTimer.current);
     };
   }, []);
 
@@ -130,6 +172,13 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
       {children}
     </MockScenarioContext.Provider>
   );
+}
+
+function activateScenarioFromResponse(
+  data: Record<string, unknown> | undefined,
+  setActive: (active: boolean) => void,
+) {
+  if (data?.alertId === mockRunAlert.id) setActive(true);
 }
 
 export function useMockRunScenario() {

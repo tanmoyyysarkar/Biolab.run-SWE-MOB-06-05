@@ -1,5 +1,5 @@
+import { mockFailedRun } from "@/data/mockFailedRun";
 import type { AlertPayload } from "@/data/types";
-import { mockFailedRun } from "@/notifications/mockFailedRun";
 
 export const mockRunAlert: AlertPayload = {
   id: "alert-9001",
