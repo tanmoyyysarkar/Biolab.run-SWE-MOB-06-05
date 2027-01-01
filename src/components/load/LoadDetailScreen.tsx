@@ -113,5 +113,4 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   progress: { backgroundColor: "#64A8BD", height: 8 },
-  kicker: { color: "#4D6A72", fontSize: 13, fontWeight: "700" },
 });

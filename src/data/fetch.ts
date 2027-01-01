@@ -1,5 +1,5 @@
 import { mockLoads } from "./loads";
-import { fetchMockAlerts } from "./mockBackend";
+import { fetchMockAlerts, markMockAlertRead } from "./mockBackend";
 import { mockFailedRun } from "./mockFailedRun";
 import { mockRuns } from "./runs";
 import type { AlertPayload, LoadDetail, RunDetail } from "./types";
@@ -18,4 +18,9 @@ export async function fetchLoadById(
   loadId: string,
 ): Promise<LoadDetail | null> {
   return mockLoads[loadId] ?? null;
+}
+
+// Mark an alert as read
+export function markAlertRead(alertId: string): void {
+  markMockAlertRead(alertId);
 }

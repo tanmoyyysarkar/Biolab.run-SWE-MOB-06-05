@@ -147,7 +147,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0F1D1F" },
   screen: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 30 },
-  scrollContent: { paddingBottom: 80 },
   statusPill: {
     alignSelf: "flex-start",
     alignItems: "center",

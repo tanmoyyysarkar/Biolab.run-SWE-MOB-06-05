@@ -13,6 +13,7 @@ export default function RunRoute() {
   useEffect(() => {
     let active = true;
     setLoaded(false);
+    setRun(null);
 
     void fetchRunById(runId).then((result) => {
       if (!active) return;

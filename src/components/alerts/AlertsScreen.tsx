@@ -1,5 +1,6 @@
 import { BottomTabs } from "@/components/mobile/MobileChrome";
-import type { AlertPayload } from "@/data/types";
+import { markAlertRead } from "@/data/fetch";
+import type { AlertPayload, AlertType } from "@/data/types";
 import { getAlertDestination } from "@/navigation/alertDestination";
 import { useMockRunScenario } from "@/notifications/MockRunScenario";
 import { router, type Href } from "expo-router";
@@ -14,14 +15,17 @@ const typeColors = {
 };
 
 export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
-  const [filter, setFilter] = useState<"All" | "Unread">("All");
+  const [readFilter, setReadFilter] = useState<"All" | "Unread">("All");
+  const [typeFilter, setTypeFilter] = useState<"All" | AlertType>("All");
   const { permissionStatus, enableNotifications, openNotificationSettings } =
     useMockRunScenario();
 
-  const visible =
-    filter === "Unread"
-      ? alerts.filter((alert) => alert.readAt === null)
-      : alerts;
+  const visible = alerts.filter((alert) => {
+    const matchesRead = readFilter === "All" || alert.readAt === null;
+    const matchesType = typeFilter === "All" || alert.type === typeFilter;
+
+    return matchesRead && matchesType;
+  });
 
   const formatTimestamp = (createdAt: string) =>
     new Date(createdAt).toLocaleString("en-GB", {
@@ -33,12 +37,11 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
     });
 
   const openAlert = (alert: AlertPayload) => {
+    markAlertRead(alert.id);
+
     const url = getAlertDestination(alert.type, alert.targetId);
     if (url) router.push(url as Href);
   };
-
-  const isInteractive = (alert: AlertPayload) =>
-    getAlertDestination(alert.type, alert.targetId) !== null;
 
   return (
     <View style={styles.screen}>
@@ -80,19 +83,49 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
           <Pressable
             key={item}
             accessibilityRole="button"
-            onPress={() => setFilter(item)}
-            style={[styles.segment, filter === item && styles.segmentActive]}
+            onPress={() => setReadFilter(item)}
+            style={[
+              styles.segment,
+              readFilter === item && styles.segmentActive,
+            ]}
           >
             <Text
               style={[
                 styles.segmentText,
-                filter === item && styles.segmentTextActive,
+                readFilter === item && styles.segmentTextActive,
               ]}
             >
               {item}
             </Text>
           </Pressable>
         ))}
+      </View>
+
+      <View style={styles.segmented}>
+        {(["All", "loads", "runs", "samples", "credits"] as const).map(
+          (item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              onPress={() => setTypeFilter(item)}
+              style={[
+                styles.segment,
+                typeFilter === item && styles.segmentActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.segmentText,
+                  typeFilter === item && styles.segmentTextActive,
+                ]}
+              >
+                {item === "All"
+                  ? "All Types"
+                  : item.charAt(0).toUpperCase() + item.slice(1)}
+              </Text>
+            </Pressable>
+          ),
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.feed}>
@@ -102,7 +135,6 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
             accessibilityRole="button"
             onPress={() => openAlert(alert)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            disabled={!isInteractive(alert)}
           >
             <View style={styles.rowTop}>
               <View style={styles.rowTitleArea}>

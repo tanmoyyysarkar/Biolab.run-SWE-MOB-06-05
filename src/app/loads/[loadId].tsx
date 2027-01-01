@@ -13,6 +13,7 @@ export default function LoadRoute() {
   useEffect(() => {
     let active = true;
     setLoaded(false);
+    setLoad(null);
 
     void fetchLoadById(loadId).then((result) => {
       if (!active) return;

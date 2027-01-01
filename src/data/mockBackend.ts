@@ -4,15 +4,24 @@ import type { AlertPayload } from "./types";
 
 let failedRunPublished = false;
 const alertListeners = new Set<() => void>();
+const alertReadTimes = new Map<string, string>();
+
+function withReadState(alert: AlertPayload): AlertPayload {
+  return {
+    ...alert,
+    readAt: alertReadTimes.get(alert.id) ?? alert.readAt,
+  };
+}
 
 export async function fetchMockAlerts(): Promise<AlertPayload[]> {
-  if (!failedRunPublished) return [...mockAlerts];
+  const baseAlerts = failedRunPublished
+    ? [
+        mockRunAlert,
+        ...mockAlerts.filter((alert) => alert.id !== mockRunAlert.id),
+      ]
+    : mockAlerts;
 
-  const existingAlerts = mockAlerts.filter(
-    (alert) => alert.id !== mockRunAlert.id,
-  );
-
-  return [mockRunAlert, ...existingAlerts];
+  return baseAlerts.map(withReadState);
 }
 
 export function publishMockRunFailure(): AlertPayload {
@@ -34,6 +43,11 @@ export function subscribeToMockAlerts(listener: () => void): () => void {
   };
 }
 
-export function isMockRunFailurePublished(): boolean {
-  return failedRunPublished;
+export function markMockAlertRead(alertId: string): void {
+  if (!alertReadTimes.has(alertId)) {
+    alertReadTimes.set(alertId, new Date().toISOString());
+  }
+
+  // Subscribers refetch so read state changes consistently across the UI.
+  alertListeners.forEach((listener) => listener());
 }
