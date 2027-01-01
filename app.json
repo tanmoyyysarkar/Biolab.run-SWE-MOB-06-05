@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "run.biolab.mobile",
+      "permissions": ["POST_NOTIFICATIONS"],
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/Biolab-logo-no-bg.png"
@@ -23,8 +24,8 @@
       "favicon": "./assets/images/Biolab-logo.png"
     },
     "plugins": [
-      "expo-router",
       "expo-notifications",
+      "expo-router",
       [
         "expo-splash-screen",
         {
