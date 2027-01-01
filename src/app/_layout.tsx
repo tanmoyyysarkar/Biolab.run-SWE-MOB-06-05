@@ -5,19 +5,23 @@ import {
 } from "@/notifications/MockRunScenario";
 import * as Notifications from "expo-notifications";
 import {
-    DefaultTheme,
-    router,
-    Stack,
-    ThemeProvider,
-    type Href,
+  DefaultTheme,
+  router,
+  Stack,
+  ThemeProvider,
+  useSegments,
+  type Href,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
 import { Pressable, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 function SettingsHeaderButton() {
   const { showNotificationOffIndicator } = useMockRunScenario();
+  const segments = useSegments();
+  const isLoadsTab = (segments as string[]).includes("loads");
 
   return (
     <Pressable
@@ -29,7 +33,7 @@ function SettingsHeaderButton() {
       <View>
         <SymbolView
           name={{ ios: "gearshape", android: "settings", web: "settings" }}
-          tintColor="#E7EEEB"
+          tintColor={isLoadsTab ? "#26383C" : "#E7EEEB"}
           size={22}
         />
         {showNotificationOffIndicator ? (
@@ -43,7 +47,7 @@ function SettingsHeaderButton() {
               borderRadius: 4,
               backgroundColor: "#FF8178",
               borderWidth: 1,
-              borderColor: "#0F1D1F",
+              borderColor: isLoadsTab ? "#DDE7EA" : "#0F1D1F",
             }}
           />
         ) : null}
@@ -78,51 +82,53 @@ export default function RootLayout() {
   }, [lastNotificationResponse]);
 
   return (
-    <MockRunScenarioProvider>
-      <ThemeProvider value={AppTheme}>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerBackTitle: "Back",
-            headerTitleAlign: "center",
-            headerShadowVisible: false,
-            headerStyle: {
-              backgroundColor: AppTheme.colors.background,
-            },
-            headerTintColor: "white",
-          }}
-        >
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="runs/[runId]"
-            options={{
-              title: "Run",
+    <SafeAreaProvider>
+      <MockRunScenarioProvider>
+        <ThemeProvider value={AppTheme}>
+          <StatusBar style="light" />
+          <Stack
+            screenOptions={{
+              headerBackTitle: "Back",
+              headerTitleAlign: "center",
+              headerShadowVisible: false,
+              headerStyle: {
+                backgroundColor: AppTheme.colors.background,
+              },
+              headerTintColor: "white",
             }}
-          />
-          <Stack.Screen
-            name="loads/[loadId]"
-            options={{
-              title: "Load",
-              headerStyle: { backgroundColor: "#DDE7EA" },
-              headerTintColor: "#26383C",
-            }}
-          />
-          <Stack.Screen
-            name="samples/[sampleId]"
-            options={{
-              title: "Sample",
-            }}
-          />
-          <Stack.Screen name="settings" options={{ title: "Settings" }} />
-          <Stack.Screen
-            name="(tabs)"
-            options={{
-              title: "BioLab",
-              headerRight: () => <SettingsHeaderButton />,
-            }}
-          />
-        </Stack>
-      </ThemeProvider>
-    </MockRunScenarioProvider>
+          >
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="runs/[runId]"
+              options={{
+                title: "Run",
+              }}
+            />
+            <Stack.Screen
+              name="loads/[loadId]"
+              options={{
+                title: "Load",
+                headerStyle: { backgroundColor: "#DDE7EA" },
+                headerTintColor: "#26383C",
+              }}
+            />
+            <Stack.Screen
+              name="samples/[sampleId]"
+              options={{
+                title: "Sample",
+              }}
+            />
+            <Stack.Screen name="settings" options={{ title: "Settings" }} />
+            <Stack.Screen
+              name="(tabs)"
+              options={{
+                title: "BioLab",
+                headerRight: () => <SettingsHeaderButton />,
+              }}
+            />
+          </Stack>
+        </ThemeProvider>
+      </MockRunScenarioProvider>
+    </SafeAreaProvider>
   );
 }

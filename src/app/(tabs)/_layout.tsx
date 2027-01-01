@@ -1,20 +1,40 @@
+import { Tabs, useSegments } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  const isLoadsTab = (segments as string[]).includes("loads");
+  const tabColors = isLoadsTab
+    ? {
+        activeTint: "#26383C",
+        inactiveTint: "#769096",
+        activeBackground: "#DDE7EA",
+        background: "#F4F7F8",
+        border: "#C9D4D6",
+      }
+    : {
+        activeTint: "#8FD2DE",
+        inactiveTint: "#96A5A2",
+        activeBackground: "#1C3034",
+        background: "#122126",
+        border: "#2A383B",
+      };
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#8FD2DE",
-        tabBarInactiveTintColor: "#96A5A2",
-        tabBarActiveBackgroundColor: "#1C3034",
+        tabBarActiveTintColor: tabColors.activeTint,
+        tabBarInactiveTintColor: tabColors.inactiveTint,
+        tabBarActiveBackgroundColor: tabColors.activeBackground,
         tabBarStyle: {
-          backgroundColor: "#122126",
-          borderTopColor: "#2A383B",
+          backgroundColor: tabColors.background,
+          borderTopColor: tabColors.border,
           borderTopWidth: 1,
-          height: 58,
-          paddingBottom: 4,
+          height: 58 + insets.bottom,
+          paddingBottom: insets.bottom,
           paddingTop: 4,
         },
         tabBarLabelStyle: {

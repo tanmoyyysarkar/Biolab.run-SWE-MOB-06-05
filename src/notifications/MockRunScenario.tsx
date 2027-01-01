@@ -155,8 +155,6 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
 export function useMockRunScenario() {
   const context = useContext(MockScenarioContext);
   if (!context)
-    throw new Error(
-      "The notification settings context isn't available here.",
-    );
+    throw new Error("The notification settings context isn't available here.");
   return context;
 }

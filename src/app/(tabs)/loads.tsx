@@ -1,8 +1,41 @@
 import { mockLoads } from "@/data/loads";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
+import { useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function LoadsRoute() {
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const parent = navigation.getParent();
+
+    const showLightHeader = () => {
+      parent?.setOptions({
+        title: "Loads",
+        headerStyle: { backgroundColor: "#DDE7EA" },
+        headerTintColor: "#26383C",
+      });
+    };
+
+    const showDarkHeader = () => {
+      parent?.setOptions({
+        title: "BioLab",
+        headerStyle: { backgroundColor: "#0F1D1F" },
+        headerTintColor: "#FFFFFF",
+      });
+    };
+
+    showLightHeader();
+    const unsubscribeFocus = navigation.addListener("focus", showLightHeader);
+    const unsubscribeBlur = navigation.addListener("blur", showDarkHeader);
+
+    return () => {
+      unsubscribeFocus();
+      unsubscribeBlur();
+      showDarkHeader();
+    };
+  }, [navigation]);
+
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
