@@ -1,8 +1,10 @@
 import { mockRunAlert } from "@/notifications/mockRunAlert";
+import { mockSequencingAlert } from "@/notifications/mockSequencingAlert";
 import { mockAlerts } from "./alerts";
 import type { AlertPayload } from "./types";
 
 let failedRunPublished = false;
+let sequencingCompletionPublished = false;
 const alertListeners = new Set<() => void>();
 const alertReadTimes = new Map<string, string>();
 
@@ -14,12 +16,14 @@ function withReadState(alert: AlertPayload): AlertPayload {
 }
 
 export async function fetchMockAlerts(): Promise<AlertPayload[]> {
-  const baseAlerts = failedRunPublished
-    ? [
-        mockRunAlert,
-        ...mockAlerts.filter((alert) => alert.id !== mockRunAlert.id),
-      ]
-    : mockAlerts;
+  const baseAlerts = [
+    ...(failedRunPublished ? [mockRunAlert] : []),
+    ...(sequencingCompletionPublished ? [mockSequencingAlert] : []),
+    ...mockAlerts.filter(
+      (alert) =>
+        alert.id !== mockRunAlert.id && alert.id !== mockSequencingAlert.id,
+    ),
+  ];
 
   return baseAlerts.map(withReadState);
 }
@@ -33,6 +37,15 @@ export function publishMockRunFailure(): AlertPayload {
   }
 
   return mockRunAlert;
+}
+
+export function publishMockSequencingCompletion(): AlertPayload {
+  if (!sequencingCompletionPublished) {
+    sequencingCompletionPublished = true;
+    alertListeners.forEach((listener) => listener());
+  }
+
+  return mockSequencingAlert;
 }
 
 export function subscribeToMockAlerts(listener: () => void): () => void {

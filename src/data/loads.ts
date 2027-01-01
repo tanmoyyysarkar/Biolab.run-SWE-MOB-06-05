@@ -1,6 +1,28 @@
 import type { LoadDetail } from "./types";
 
 export const mockLoads: Record<string, LoadDetail> = {
+  "SR-0007": {
+    id: "SR-0007",
+    title: "Sequencing",
+    status: "Complete",
+    instrument: "NovaSeq X (Northwind Demo)",
+    started: "1 Jan 2027",
+    discovery: "Found by listening to the sequencer",
+    confirmed: "1 Jan 2027, 09:42",
+    flowcellId: "24H8K2LT5",
+    laneCount: 8,
+    estimatedCompletion: "Completed 09:42",
+    totalSamples: 24,
+    inSheet: 24,
+    loaded: 24,
+    missing: 0,
+    credits: {
+      quoted: "48 credits (24 samples at 2)",
+      held: "48 credits",
+      charged: "48 credits",
+      returned: "—",
+    },
+  },
   "SR-0005": {
     id: "SR-0005",
     title: "Sequencing",

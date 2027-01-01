@@ -1,4 +1,7 @@
-import { publishMockRunFailure } from "@/data/mockBackend";
+import {
+  publishMockRunFailure,
+  publishMockSequencingCompletion,
+} from "@/data/mockBackend";
 import type { AlertPayload } from "@/data/types";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
@@ -56,12 +59,9 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     useState<NotificationPermissionStatus>("loading");
   const [showNotificationOffIndicator, setShowNotificationOffIndicator] =
     useState(false);
-  const notificationDelivered = useRef(false);
   const hasRequestedOnLaunch = useRef(false);
 
   const presentMockNotification = async (alert: AlertPayload) => {
-    if (notificationDelivered.current) return;
-
     const permissions = await Notifications.getPermissionsAsync();
     if (!permissions.granted) return;
 
@@ -79,19 +79,25 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
         // A null trigger presents the local notification immediately.
         trigger: null,
       });
-      notificationDelivered.current = true;
     } catch (error) {
       console.warn("The run notification couldn't be displayed.", error);
     }
   };
 
   useEffect(() => {
-    const scenarioTimer = setTimeout(() => {
+    const sequencingTimer = setTimeout(() => {
+      const alert = publishMockSequencingCompletion();
+      void presentMockNotification(alert);
+    }, 5_000);
+    const failedRunTimer = setTimeout(() => {
       const alert = publishMockRunFailure();
       void presentMockNotification(alert);
     }, 10_000);
 
-    return () => clearTimeout(scenarioTimer);
+    return () => {
+      clearTimeout(sequencingTimer);
+      clearTimeout(failedRunTimer);
+    };
   }, []);
 
   const applyPermissionResult = (

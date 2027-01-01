@@ -1,6 +1,9 @@
 import * as MockBackend from "@/data/mockBackend";
+import { fetchLoadById } from "@/data/fetch";
 import { fetchMockAlerts } from "@/data/mockBackend";
 import { mockRunAlert } from "@/notifications/mockRunAlert";
+import { mockSequencingAlert } from "@/notifications/mockSequencingAlert";
+import { getAlertDestination } from "@/navigation/alertDestination";
 import {
   MockRunScenarioProvider,
   useMockRunScenario,
@@ -161,6 +164,74 @@ test("schedules a system notification when permission is already granted", async
   });
 });
 
+test("publishes and notifies a completed sequencing load after five seconds", async () => {
+  jest.useFakeTimers();
+  const publishMockSequencingCompletion = jest.spyOn(
+    MockBackend,
+    "publishMockSequencingCompletion",
+  );
+  const scheduleNotificationAsync = jest.spyOn(
+    Notifications,
+    "scheduleNotificationAsync",
+  );
+  jest
+    .spyOn(Notifications, "getPermissionsAsync")
+    .mockResolvedValue(grantedPermission);
+
+  await render(
+    <MockRunScenarioProvider>
+      <PermissionStatusLabel />
+    </MockRunScenarioProvider>,
+  );
+
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(4_999);
+  });
+  expect(publishMockSequencingCompletion).not.toHaveBeenCalled();
+
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(1);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  expect(publishMockSequencingCompletion).toHaveBeenCalledTimes(1);
+  await expect(fetchMockAlerts()).resolves.toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: mockSequencingAlert.id,
+        type: "loads",
+        severity: "success",
+        targetId: "SR-0007",
+      }),
+    ]),
+  );
+  expect(
+    getAlertDestination(mockSequencingAlert.type, mockSequencingAlert.targetId),
+  ).toBe("/loads/SR-0007");
+  await expect(fetchLoadById("SR-0007")).resolves.toMatchObject({
+    id: "SR-0007",
+    status: "Complete",
+    totalSamples: 24,
+    loaded: 24,
+  });
+  expect(scheduleNotificationAsync).toHaveBeenCalledWith({
+    content: {
+      title: mockSequencingAlert.title,
+      body: mockSequencingAlert.body,
+      data: {
+        alertId: mockSequencingAlert.id,
+        type: mockSequencingAlert.type,
+        targetId: mockSequencingAlert.targetId,
+      },
+    },
+    trigger: null,
+  });
+});
+
 test("dismissing the notification-off indicator leaves permission denied", async () => {
   jest.useFakeTimers();
   jest
@@ -241,6 +312,10 @@ test("cancels the delayed failure alert when the provider unmounts", async () =>
     MockBackend,
     "publishMockRunFailure",
   );
+  const publishMockSequencingCompletion = jest.spyOn(
+    MockBackend,
+    "publishMockSequencingCompletion",
+  );
   const scheduleNotificationAsync = jest.spyOn(
     Notifications,
     "scheduleNotificationAsync",
@@ -271,5 +346,6 @@ test("cancels the delayed failure alert when the provider unmounts", async () =>
   });
 
   expect(publishMockRunFailure).not.toHaveBeenCalled();
+  expect(publishMockSequencingCompletion).not.toHaveBeenCalled();
   expect(scheduleNotificationAsync).not.toHaveBeenCalled();
 });
