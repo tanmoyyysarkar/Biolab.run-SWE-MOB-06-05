@@ -7,13 +7,7 @@ import { getAlertDestination } from "@/navigation/alertDestination";
 import { DarkTheme, Radii, Spacing } from "@/theme/tokens";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 const TYPE_META: Record<
   AlertType,
@@ -193,9 +187,7 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
                     </View>
                   </View>
 
-                  <Text
-                    style={[styles.title, !isUnread && styles.titleRead]}
-                  >
+                  <Text style={[styles.title, !isUnread && styles.titleRead]}>
                     {alert.title}
                   </Text>
 
