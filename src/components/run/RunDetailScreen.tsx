@@ -2,8 +2,6 @@ import type { PipelineStep, RunDetail } from "@/data/types";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { BottomTabs } from "@/components/mobile/MobileChrome";
-
 function ProgressBar({ step, total }: { step: PipelineStep; total: number }) {
   const failed = step.failed ?? 0;
   const segments = [
@@ -138,7 +136,6 @@ export function RunDetailScreen({ run }: { run: RunDetail }) {
           </Text>
         </View>
       </ScrollView>
-      <BottomTabs active="Runs" />
     </View>
   );
 }

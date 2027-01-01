@@ -1,4 +1,3 @@
-import { BottomTabs } from "@/components/mobile/MobileChrome";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -50,7 +49,6 @@ export default function SampleRoute() {
           </View>
         ))}
       </ScrollView>
-      <BottomTabs active="Runs" />
     </View>
   );
 }

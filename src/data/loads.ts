@@ -40,5 +40,3 @@ export const mockLoads: Record<string, LoadDetail> = {
     },
   },
 };
-
-export const firstLoad = mockLoads["SR-0005"];

@@ -1,15 +1,56 @@
 import { getAlertDestination } from "@/navigation/alertDestination";
-import { MockRunScenarioProvider } from "@/notifications/MockRunScenario";
+import {
+  MockRunScenarioProvider,
+  useMockRunScenario,
+} from "@/notifications/MockRunScenario";
 import * as Notifications from "expo-notifications";
 import {
-  DefaultTheme,
-  router,
-  Stack,
-  ThemeProvider,
-  type Href,
+    DefaultTheme,
+    router,
+    Stack,
+    ThemeProvider,
+    type Href,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
+import { Pressable, View } from "react-native";
+
+function SettingsHeaderButton() {
+  const { showNotificationOffIndicator } = useMockRunScenario();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Open settings"
+      onPress={() => router.push("/settings")}
+      style={{ paddingHorizontal: 8, paddingVertical: 6 }}
+    >
+      <View>
+        <SymbolView
+          name={{ ios: "gearshape", android: "settings", web: "settings" }}
+          tintColor="#E7EEEB"
+          size={22}
+        />
+        {showNotificationOffIndicator ? (
+          <View
+            style={{
+              position: "absolute",
+              right: -2,
+              top: -2,
+              width: 8,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: "#FF8178",
+              borderWidth: 1,
+              borderColor: "#0F1D1F",
+            }}
+          />
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
 
 const AppTheme = {
   ...DefaultTheme,
@@ -51,12 +92,7 @@ export default function RootLayout() {
             headerTintColor: "white",
           }}
         >
-          <Stack.Screen
-            name="index"
-            options={{
-              title: "Alerts",
-            }}
-          />
+          <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen
             name="runs/[runId]"
             options={{
@@ -75,6 +111,14 @@ export default function RootLayout() {
             name="samples/[sampleId]"
             options={{
               title: "Sample",
+            }}
+          />
+          <Stack.Screen name="settings" options={{ title: "Settings" }} />
+          <Stack.Screen
+            name="(tabs)"
+            options={{
+              title: "BioLab",
+              headerRight: () => <SettingsHeaderButton />,
             }}
           />
         </Stack>

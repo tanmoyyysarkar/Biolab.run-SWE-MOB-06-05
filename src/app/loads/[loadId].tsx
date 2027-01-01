@@ -31,7 +31,7 @@ export default function LoadRoute() {
   return (
     <View style={styles.message}>
       <Text style={styles.messageText}>
-        {loaded ? "Load not found." : "Loading load..."}
+        {loaded ? "This load isn't available." : "Loading load…"}
       </Text>
     </View>
   );

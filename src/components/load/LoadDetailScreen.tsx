@@ -1,4 +1,3 @@
-import { BottomTabs } from "@/components/mobile/MobileChrome";
 import type { LoadDetail } from "@/data/types";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -56,7 +55,6 @@ export function LoadDetailScreen({ load }: { load: LoadDetail }) {
           <MetricRow label="Returned" value={load.credits.returned} />
         </View>
       </ScrollView>
-      <BottomTabs active="Loads" />
     </View>
   );
 }

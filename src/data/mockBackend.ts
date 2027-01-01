@@ -51,3 +51,7 @@ export function markMockAlertRead(alertId: string): void {
   // Subscribers refetch so read state changes consistently across the UI.
   alertListeners.forEach((listener) => listener());
 }
+
+export function isMockRunFailurePublished(): boolean {
+  return failedRunPublished;
+}

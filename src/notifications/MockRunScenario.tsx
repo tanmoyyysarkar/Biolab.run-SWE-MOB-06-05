@@ -20,8 +20,10 @@ export type NotificationPermissionStatus =
 
 type MockScenarioContextValue = {
   permissionStatus: NotificationPermissionStatus;
+  showNotificationOffIndicator: boolean;
   enableNotifications: () => Promise<void>;
   openNotificationSettings: () => Promise<void>;
+  acknowledgeNotificationIndicator: () => void;
 };
 
 const MockScenarioContext = createContext<MockScenarioContextValue | null>(
@@ -40,6 +42,8 @@ Notifications.setNotificationHandler({
 export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   const [permissionStatus, setPermissionStatus] =
     useState<NotificationPermissionStatus>("loading");
+  const [showNotificationOffIndicator, setShowNotificationOffIndicator] =
+    useState(false);
   const notificationDelivered = useRef(false);
 
   const presentMockNotification = async (alert: AlertPayload) => {
@@ -64,7 +68,7 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
       });
       notificationDelivered.current = true;
     } catch (error) {
-      console.warn("Could not present the mock run notification", error);
+      console.warn("The run notification couldn't be displayed.", error);
     }
   };
 
@@ -81,15 +85,22 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     const result = await Notifications.requestPermissionsAsync();
     if (result.granted) {
       setPermissionStatus("granted");
+      setShowNotificationOffIndicator(false);
     } else if (result.status === Notifications.PermissionStatus.DENIED) {
       setPermissionStatus("denied");
+      setShowNotificationOffIndicator(true);
     } else {
       setPermissionStatus("undetermined");
+      setShowNotificationOffIndicator(true);
     }
   };
 
   const openNotificationSettings = async () => {
     await Linking.openSettings();
+  };
+
+  const acknowledgeNotificationIndicator = () => {
+    setShowNotificationOffIndicator(false);
   };
 
   useEffect(() => {
@@ -101,10 +112,13 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
 
       if (result.granted) {
         setPermissionStatus("granted");
+        setShowNotificationOffIndicator(false);
       } else if (result.status === Notifications.PermissionStatus.DENIED) {
         setPermissionStatus("denied");
+        setShowNotificationOffIndicator(true);
       } else {
         setPermissionStatus("undetermined");
+        setShowNotificationOffIndicator(true);
       }
     };
 
@@ -127,8 +141,10 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     <MockScenarioContext.Provider
       value={{
         permissionStatus,
+        showNotificationOffIndicator,
         enableNotifications,
         openNotificationSettings,
+        acknowledgeNotificationIndicator,
       }}
     >
       {children}
@@ -140,7 +156,7 @@ export function useMockRunScenario() {
   const context = useContext(MockScenarioContext);
   if (!context)
     throw new Error(
-      "useMockRunScenario must be used inside MockRunScenarioProvider",
+      "The notification settings context isn't available here.",
     );
   return context;
 }

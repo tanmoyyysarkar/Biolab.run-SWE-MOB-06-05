@@ -1,8 +1,6 @@
-import { BottomTabs } from "@/components/mobile/MobileChrome";
 import { markAlertRead } from "@/data/fetch";
 import type { AlertPayload, AlertType } from "@/data/types";
 import { getAlertDestination } from "@/navigation/alertDestination";
-import { useMockRunScenario } from "@/notifications/MockRunScenario";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -17,8 +15,6 @@ const typeColors = {
 export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
   const [readFilter, setReadFilter] = useState<"All" | "Unread">("All");
   const [typeFilter, setTypeFilter] = useState<"All" | AlertType>("All");
-  const { permissionStatus, enableNotifications, openNotificationSettings } =
-    useMockRunScenario();
 
   const visible = alerts.filter((alert) => {
     const matchesRead = readFilter === "All" || alert.readAt === null;
@@ -45,39 +41,6 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.permissionCard}>
-        <View>
-          <Text style={styles.permissionTitle}>Push notifications</Text>
-          <Text style={styles.permissionDetail}>
-            {permissionStatus === "loading" && "Checking permission"}
-            {permissionStatus === "undetermined" &&
-              "Off — choose when to enable them"}
-            {permissionStatus === "granted" &&
-              "On — run failures will appear here"}
-            {permissionStatus === "denied" &&
-              "Off — you can still review runs in the app"}
-          </Text>
-        </View>
-        {permissionStatus === "undetermined" && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void enableNotifications()}
-            style={styles.permissionButton}
-          >
-            <Text style={styles.permissionButtonText}>Turn on</Text>
-          </Pressable>
-        )}
-        {permissionStatus === "denied" && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void openNotificationSettings()}
-            style={styles.permissionButton}
-          >
-            <Text style={styles.permissionButtonText}>Settings</Text>
-          </Pressable>
-        )}
-      </View>
-
       <View style={styles.segmented}>
         {(["All", "Unread"] as const).map((item) => (
           <Pressable
@@ -166,44 +129,12 @@ export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
           </Pressable>
         ))}
       </ScrollView>
-      <BottomTabs active="Alerts" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0F1D1F" },
-  permissionCard: {
-    backgroundColor: "#19292C",
-    borderRadius: 12,
-    marginHorizontal: 16,
-    marginTop: 8,
-    padding: 16,
-    marginBottom: 12,
-  },
-  permissionTitle: {
-    color: "#E7EEEB",
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  permissionDetail: {
-    color: "#B9C7C3",
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  permissionButton: {
-    backgroundColor: "#FFB35C",
-    borderRadius: 8,
-    marginTop: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  permissionButtonText: {
-    color: "#0F1D1F",
-    fontWeight: "700",
-    textAlign: "center",
-  },
   segmented: {
     backgroundColor: "#19292C",
     borderRadius: 12,

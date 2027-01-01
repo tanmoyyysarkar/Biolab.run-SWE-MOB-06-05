@@ -31,7 +31,7 @@ export default function RunRoute() {
   return (
     <View style={styles.message}>
       <Text style={styles.messageText}>
-        {loaded ? "Run not found." : "Loading run..."}
+        {loaded ? "This run isn't available." : "Loading run…"}
       </Text>
     </View>
   );

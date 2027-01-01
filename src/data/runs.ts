@@ -146,5 +146,3 @@ export const mockRuns: Record<string, RunDetail> = {
     ],
   },
 };
-
-export const firstRun = mockRuns["R-0141"];
