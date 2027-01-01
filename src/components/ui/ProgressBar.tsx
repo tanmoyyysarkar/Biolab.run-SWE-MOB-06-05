@@ -30,7 +30,8 @@ export function SegmentedProgressBar({
 }: SegmentedProgressBarProps) {
   const safeTotal = Math.max(total, 1);
   const used = segments.reduce((sum, seg) => sum + Math.max(0, seg.value), 0);
-  const remaining = Math.max(0, safeTotal - used);
+  const denominator = Math.max(safeTotal, used);
+  let cursor = 0;
 
   return (
     <View
@@ -40,20 +41,70 @@ export function SegmentedProgressBar({
         style,
       ]}
     >
-      {segments.map((segment, index) =>
-        segment.value > 0 ? (
-          <View
+      {segments.map((segment, index) => {
+        const start = cursor / denominator;
+        cursor += Math.max(0, segment.value);
+
+        return (
+          <AnimatedSegment
             key={index}
-            style={{
-              flex: segment.value,
-              height,
-              backgroundColor: segment.color,
-            }}
+            start={start}
+            end={cursor / denominator}
+            color={segment.color}
+            height={height}
           />
-        ) : null,
-      )}
-      {remaining > 0 ? <View style={{ flex: remaining }} /> : null}
+        );
+      })}
     </View>
+  );
+}
+
+function AnimatedSegment({
+  start,
+  end,
+  color,
+  height,
+}: {
+  start: number;
+  end: number;
+  color: string;
+  height: number;
+}) {
+  const reducedMotion = useReducedMotion();
+  const startPct = useSharedValue(reducedMotion ? start : 0);
+  const endPct = useSharedValue(reducedMotion ? end : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      startPct.value = start;
+      endPct.value = end;
+      return;
+    }
+
+    startPct.value = withTiming(start, {
+      duration: Motion.progress,
+      easing: Motion.easeOut,
+    });
+    endPct.value = withTiming(end, {
+      duration: Motion.progress,
+      easing: Motion.easeOut,
+    });
+  }, [end, reducedMotion, start, startPct, endPct]);
+
+  const segmentStyle = useAnimatedStyle(() => {
+    const animatedStart = startPct.value;
+    const animatedEnd = endPct.value;
+
+    return {
+      left: `${Math.round(animatedStart * 1000) / 10}%`,
+      width: `${Math.max(0, Math.round((animatedEnd - animatedStart) * 1000) / 10)}%`,
+    };
+  });
+
+  return (
+    <Animated.View
+      style={[styles.segment, { height, backgroundColor: color }, segmentStyle]}
+    />
   );
 }
 
@@ -111,8 +162,12 @@ export function SingleProgressBar({
 
 const styles = StyleSheet.create({
   track: {
-    flexDirection: "row",
     overflow: "hidden",
+    position: "relative",
     width: "100%",
+  },
+  segment: {
+    position: "absolute",
+    top: 0,
   },
 });
