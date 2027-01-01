@@ -1,11 +1,11 @@
-import { mockAlerts } from "./alerts";
 import { mockLoads } from "./loads";
+import { fetchMockAlerts } from "./mockBackend";
 import { mockFailedRun } from "./mockFailedRun";
 import { mockRuns } from "./runs";
 import type { AlertPayload, LoadDetail, RunDetail } from "./types";
 
 export async function fetchAlerts(): Promise<AlertPayload[]> {
-  return mockAlerts;
+  return fetchMockAlerts();
 }
 
 // details of failed run are fetched on demand to load into the frontend

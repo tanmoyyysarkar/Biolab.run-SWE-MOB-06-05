@@ -1,5 +1,6 @@
 import { AlertsScreen } from "@/components/alerts/AlertsScreen";
 import { fetchAlerts } from "@/data/fetch";
+import { subscribeToMockAlerts } from "@/data/mockBackend";
 import type { AlertPayload } from "@/data/types";
 import { useEffect, useState } from "react";
 
@@ -9,12 +10,18 @@ export default function IndexRoute() {
   useEffect(() => {
     let active = true;
 
-    void fetchAlerts().then((result) => {
-      if (active) setAlerts(result);
-    });
+    const loadAlerts = () => {
+      void fetchAlerts().then((result) => {
+        if (active) setAlerts(result);
+      });
+    };
+
+    loadAlerts();
+    const unsubscribe = subscribeToMockAlerts(loadAlerts);
 
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 

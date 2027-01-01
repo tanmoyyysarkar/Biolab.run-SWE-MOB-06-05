@@ -2,7 +2,6 @@ import { BottomTabs } from "@/components/mobile/MobileChrome";
 import type { AlertPayload } from "@/data/types";
 import { getAlertDestination } from "@/navigation/alertDestination";
 import { useMockRunScenario } from "@/notifications/MockRunScenario";
-import { mockRunAlert } from "@/notifications/mockRunAlert";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -16,27 +15,13 @@ const typeColors = {
 
 export function AlertsScreen({ alerts }: { alerts: AlertPayload[] }) {
   const [filter, setFilter] = useState<"All" | "Unread">("All");
-  const {
-    permissionStatus,
-    scenarioActive,
-    enableNotifications,
-    openNotificationSettings,
-  } = useMockRunScenario();
+  const { permissionStatus, enableNotifications, openNotificationSettings } =
+    useMockRunScenario();
 
-  const currentAlerts = scenarioActive
-    ? [
-        mockRunAlert,
-        ...alerts.filter(
-          (alert) =>
-            getAlertDestination(alert.type, alert.targetId) !==
-            getAlertDestination(mockRunAlert.type, mockRunAlert.targetId),
-        ),
-      ]
-    : alerts;
   const visible =
     filter === "Unread"
-      ? currentAlerts.filter((alert) => alert.readAt === null)
-      : currentAlerts;
+      ? alerts.filter((alert) => alert.readAt === null)
+      : alerts;
 
   const formatTimestamp = (createdAt: string) =>
     new Date(createdAt).toLocaleString("en-GB", {
