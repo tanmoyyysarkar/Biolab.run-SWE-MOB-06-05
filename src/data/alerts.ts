@@ -4,6 +4,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "1",
     type: "loads",
+    severity: "success",
     createdAt: "2026-12-20T12:54:00Z",
     title: "Sequencing run SR-0005 finished loading: 24 of 24 samples.",
     body: "",
@@ -13,6 +14,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "3",
     type: "runs",
+    severity: "success",
     createdAt: "2026-12-19T18:00:00Z",
     title: "R-0141 (Exome germline) finished: 16 of 16 samples done.",
     body: "",
@@ -22,6 +24,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "4",
     type: "credits",
+    severity: "info",
     createdAt: "2026-12-18T15:00:00Z",
     title: "Credits granted.",
     body: "1,000 credits, added by BioLab.run staff.",
@@ -30,6 +33,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "5",
     type: "runs",
+    severity: "success",
     createdAt: "2026-12-18T18:00:00Z",
     title:
       "R-0138 (Base2Fastq demultiplexing) finished: 24 of 24 samples done.",
@@ -40,6 +44,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "6",
     type: "loads",
+    severity: "info",
     createdAt: "2026-12-18T11:00:00Z",
     title: "Sequencing run SR-0006 is waiting for confirmation.",
     body: "",
@@ -49,6 +54,7 @@ export const mockAlerts: AlertPayload[] = [
   {
     id: "7",
     type: "runs",
+    severity: "success",
     createdAt: "2026-12-17T13:00:00Z",
     title: "R-0137 (Exome germline) finished: 12 of 12 samples done.",
     body: "",

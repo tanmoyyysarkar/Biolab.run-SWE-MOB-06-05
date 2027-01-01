@@ -3,6 +3,10 @@ import type { RunDetail } from "./types";
 export const mockFailedRun: RunDetail = {
   id: "R-0139",
   name: "Somatic tumour-only",
+  revision: "rev 4",
+  startedAt: "20 Dec 2026, 11:05",
+  elapsed: "1h 42m",
+  sequencer: "Instrument A",
   status: "Running",
   done: 3,
   running: 20,

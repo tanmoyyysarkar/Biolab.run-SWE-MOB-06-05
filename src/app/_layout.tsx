@@ -59,7 +59,7 @@ const AppTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: "#0F1D1F",
+    background: "#0C181B",
   },
 };
 
@@ -107,8 +107,8 @@ export default function RootLayout() {
               name="loads/[loadId]"
               options={{
                 title: "Load",
-                headerStyle: { backgroundColor: "#DDE7EA" },
-                headerTintColor: "#26383C",
+                headerStyle: { backgroundColor: "#EEF4F6" },
+                headerTintColor: "#1B2E33",
               }}
             />
             <Stack.Screen

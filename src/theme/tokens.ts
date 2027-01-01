@@ -1,0 +1,88 @@
+import { Easing } from "react-native-reanimated";
+
+export const DarkTheme = {
+  bg: "#0C181B",
+  surface: "#142428",
+  surfaceElevated: "#192C30",
+  surfaceSubtle: "#101E22",
+  border: "#23363A",
+  borderStrong: "#2E454A",
+  text: "#F1F6F4",
+  textSecondary: "#A9BCBA",
+  textMuted: "#6F8583",
+  accent: "#7FC8D6",
+  accentBg: "#163038",
+  accentBorder: "#274952",
+  done: "#6DBE9A",
+  doneBg: "#1A332A",
+  doneBorder: "#2A4D3E",
+  running: "#72B0CC",
+  runningBg: "#162E39",
+  runningBorder: "#264857",
+  waiting: "#8FA1A6",
+  waitingBg: "#1C2A2F",
+  waitingBorder: "#2B3D43",
+  warning: "#F5B864",
+  warningBg: "#332818",
+  warningBorder: "#564123",
+  failed: "#FF857D",
+  failedBg: "#2E1F1E",
+  failedBorder: "#5E3936",
+  whitePill: "#F2F6F7",
+  whitePillText: "#142226",
+  tabBg: "#112024",
+  tabActiveBg: "#1D3237",
+  tabBorder: "#213337",
+} as const;
+
+export const LightTheme = {
+  bg: "#EEF4F6",
+  surface: "#FFFFFF",
+  surfaceSubtle: "#F6F9FA",
+  border: "#D9E4E7",
+  divider: "#ECF1F3",
+  text: "#1B2E33",
+  textSecondary: "#617A80",
+  textMuted: "#869CA1",
+  accent: "#2B6F82",
+  accentSoft: "#599AB0",
+  accentBg: "#E3F0F4",
+  accentBorder: "#C5DEE6",
+  done: "#2E7D5E",
+  doneBg: "#E4F3EC",
+  doneBorder: "#C3E2D4",
+  failed: "#C4453E",
+  failedBg: "#FBEAE9",
+  failedBorder: "#ECC7C5",
+  track: "#E5EEF0",
+  tabBg: "#F8FBFC",
+  tabActiveBg: "#DCE8EC",
+  tabBorder: "#D0DCE0",
+} as const;
+
+export const Motion = {
+  easeOut: Easing.bezier(0.22, 1, 0.36, 1),
+  pressIn: 90,
+  pressOut: 140,
+  segment: 200,
+  progress: 420,
+  fade: 220,
+  pulse: 2400,
+} as const;
+
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+} as const;
+
+export const Radii = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+} as const;

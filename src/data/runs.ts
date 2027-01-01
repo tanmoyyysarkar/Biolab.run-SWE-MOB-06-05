@@ -4,6 +4,10 @@ export const mockRuns: Record<string, RunDetail> = {
   "R-0141": {
     id: "R-0141",
     name: "Exome germline",
+    revision: "rev 3",
+    startedAt: "19 Dec 2026, 15:10",
+    elapsed: "2h 50m",
+    sequencer: "NovaSeq X",
     status: "Complete",
     done: 16,
     running: 0,
@@ -57,6 +61,10 @@ export const mockRuns: Record<string, RunDetail> = {
   "R-0138": {
     id: "R-0138",
     name: "Base2Fastq demultiplexing",
+    revision: "rev 2",
+    startedAt: "18 Dec 2026, 16:40",
+    elapsed: "1h 20m",
+    sequencer: "NovaSeq X",
     status: "Complete",
     done: 24,
     running: 0,
@@ -94,6 +102,10 @@ export const mockRuns: Record<string, RunDetail> = {
   "R-0137": {
     id: "R-0137",
     name: "Exome germline",
+    revision: "rev 3",
+    startedAt: "17 Dec 2026, 10:15",
+    elapsed: "2h 45m",
+    sequencer: "Instrument A",
     status: "Complete",
     done: 12,
     running: 0,

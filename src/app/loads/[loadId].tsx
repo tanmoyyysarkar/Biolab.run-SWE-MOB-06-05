@@ -40,9 +40,9 @@ export default function LoadRoute() {
 const styles = StyleSheet.create({
   message: {
     alignItems: "center",
-    backgroundColor: "#0F1D1F",
+    backgroundColor: "#EEF4F6",
     flex: 1,
     justifyContent: "center",
   },
-  messageText: { color: "#26383C", fontSize: 15 },
+  messageText: { color: "#1B2E33", fontSize: 15, fontWeight: "500" },
 });

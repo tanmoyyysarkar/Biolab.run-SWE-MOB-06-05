@@ -1,7 +1,19 @@
+import { AppIcon } from "@/components/ui/AppIcon";
+import { PressableCard } from "@/components/ui/PressableCard";
+import { SingleProgressBar } from "@/components/ui/ProgressBar";
+import { StatusPill, type StatusTone } from "@/components/ui/StatusPill";
 import { mockLoads } from "@/data/loads";
+import type { LoadDetail } from "@/data/types";
+import { DarkTheme, LightTheme, Radii, Spacing } from "@/theme/tokens";
 import { router, useNavigation } from "expo-router";
 import { useEffect } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+
+function getLoadTone(status: LoadDetail["status"]): StatusTone {
+  if (status === "Complete") return "done";
+  if (status === "Failed") return "failed";
+  return "running";
+}
 
 export default function LoadsRoute() {
   const navigation = useNavigation();
@@ -12,16 +24,16 @@ export default function LoadsRoute() {
     const showLightHeader = () => {
       parent?.setOptions({
         title: "Loads",
-        headerStyle: { backgroundColor: "#DDE7EA" },
-        headerTintColor: "#26383C",
+        headerStyle: { backgroundColor: LightTheme.bg },
+        headerTintColor: LightTheme.text,
       });
     };
 
     const showDarkHeader = () => {
       parent?.setOptions({
         title: "BioLab",
-        headerStyle: { backgroundColor: "#0F1D1F" },
-        headerTintColor: "#FFFFFF",
+        headerStyle: { backgroundColor: DarkTheme.bg },
+        headerTintColor: DarkTheme.text,
       });
     };
 
@@ -36,51 +48,152 @@ export default function LoadsRoute() {
     };
   }, [navigation]);
 
+  const loads = Object.values(mockLoads);
+
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.heading}>Loads</Text>
-        {Object.values(mockLoads).map((load) => (
-          <Pressable
-            key={load.id}
-            accessibilityRole="button"
-            onPress={() => router.push(`/loads/${load.id}`)}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-          >
-            <View>
-              <Text style={styles.loadName}>{load.id}</Text>
-              <Text style={styles.loadDetail}>{load.instrument}</Text>
-            </View>
-            <Text style={styles.status}>{load.status}</Text>
-          </Pressable>
-        ))}
+        <View style={styles.headerRow}>
+          <Text style={styles.heading}>Loads</Text>
+          <Text style={styles.headerMeta}>{loads.length} sequencing runs</Text>
+        </View>
+
+        {loads.map((load) => {
+          const ratio =
+            load.totalSamples > 0 ? load.loaded / load.totalSamples : 0;
+
+          return (
+            <PressableCard
+              key={load.id}
+              accessibilityLabel={`Open load ${load.id}`}
+              onPress={() => router.push(`/loads/${load.id}`)}
+              style={styles.card}
+            >
+              <View style={styles.cardTop}>
+                <View style={styles.titleBlock}>
+                  <View style={styles.idRow}>
+                    <AppIcon
+                      name="sequencer"
+                      size={14}
+                      color={LightTheme.accent}
+                    />
+                    <Text style={styles.loadId}>{load.id}</Text>
+                  </View>
+                  <Text style={styles.loadDetail}>{load.instrument}</Text>
+                </View>
+
+                <StatusPill
+                  label={load.status}
+                  tone={getLoadTone(load.status)}
+                  theme="light"
+                  compact
+                  pulse={load.status === "Loading"}
+                />
+              </View>
+
+              <SingleProgressBar
+                progress={ratio}
+                height={6}
+                color={
+                  load.status === "Complete"
+                    ? LightTheme.done
+                    : LightTheme.accent
+                }
+                trackColor={LightTheme.track}
+                style={styles.progressBar}
+              />
+
+              <View style={styles.cardFooter}>
+                <Text style={styles.sampleSummary}>
+                  {load.loaded} of {load.totalSamples} loaded
+                  {load.estimatedCompletion
+                    ? ` · ${load.estimatedCompletion}`
+                    : ""}
+                </Text>
+                <AppIcon
+                  name="chevronRight"
+                  size={13}
+                  color={LightTheme.textMuted}
+                />
+              </View>
+            </PressableCard>
+          );
+        })}
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#DDE7EA" },
-  content: { padding: 16, paddingBottom: 30 },
-  heading: {
-    color: "#26383C",
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 16,
+  screen: {
+    backgroundColor: LightTheme.bg,
+    flex: 1,
   },
-  card: {
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderColor: "#C9D4D6",
-    borderRadius: 14,
-    borderWidth: 1,
+  content: {
+    padding: Spacing.lg,
+    paddingBottom: 32,
+  },
+  headerRow: {
+    alignItems: "baseline",
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 10,
-    padding: 16,
+    marginBottom: Spacing.lg,
   },
-  pressed: { opacity: 0.75 },
-  loadName: { color: "#26383C", fontSize: 16, fontWeight: "700" },
-  loadDetail: { color: "#769096", fontSize: 13, marginTop: 4 },
-  status: { color: "#4D6A72", fontSize: 13, fontWeight: "700" },
+  heading: {
+    color: LightTheme.text,
+    fontSize: 24,
+    fontWeight: "700",
+    letterSpacing: -0.3,
+  },
+  headerMeta: {
+    color: LightTheme.textMuted,
+    fontSize: 12.5,
+  },
+  card: {
+    backgroundColor: LightTheme.surface,
+    borderColor: LightTheme.border,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    marginBottom: Spacing.md,
+    padding: Spacing.lg,
+  },
+  cardTop: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  titleBlock: {
+    flex: 1,
+  },
+  idRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 6,
+  },
+  loadId: {
+    color: LightTheme.text,
+    fontSize: 16,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  loadDetail: {
+    color: LightTheme.textSecondary,
+    fontSize: 13.5,
+    marginTop: 3,
+  },
+  progressBar: {
+    marginTop: 14,
+  },
+  cardFooter: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 10,
+  },
+  sampleSummary: {
+    color: LightTheme.textMuted,
+    fontSize: 12,
+    fontVariant: ["tabular-nums"],
+  },
 });

@@ -1,17 +1,28 @@
+import { SingleProgressBar } from "@/components/ui/ProgressBar";
+import { StatusPill, type StatusTone } from "@/components/ui/StatusPill";
 import type { LoadDetail } from "@/data/types";
+import { LightTheme, Radii, Spacing } from "@/theme/tokens";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+
+function getLoadTone(status: LoadDetail["status"]): StatusTone {
+  if (status === "Complete") return "done";
+  if (status === "Failed") return "failed";
+  return "running";
+}
 
 function MetricRow({
   label,
   value,
   strong,
+  first,
 }: {
   label: string;
   value: string;
   strong?: boolean;
+  first?: boolean;
 }) {
   return (
-    <View style={styles.metricRow}>
+    <View style={[styles.metricRow, first && styles.metricRowFirst]}>
       <Text style={styles.metricLabel}>{label}</Text>
       <Text style={[styles.metricValue, strong && styles.metricStrong]}>
         {value}
@@ -21,35 +32,65 @@ function MetricRow({
 }
 
 export function LoadDetailScreen({ load }: { load: LoadDetail }) {
-  const loadedPercent =
-    load.totalSamples > 0
-      ? Math.round((load.loaded / load.totalSamples) * 100)
-      : 0;
+  const ratio = load.totalSamples > 0 ? load.loaded / load.totalSamples : 0;
+  const loadedPercent = Math.round(ratio * 100);
 
   return (
     <View style={styles.container}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <View style={styles.headerCard}>
-          <Text style={styles.title}>Run</Text>
-          <MetricRow label="Sequencer" value={load.instrument} strong />
-          <MetricRow label="Started" value={load.started} />
-          <MetricRow label="How it began" value={load.discovery} />
-          <MetricRow label="Confirmed" value={load.confirmed} />
+        <View style={styles.topRow}>
+          <StatusPill
+            label={load.status}
+            tone={getLoadTone(load.status)}
+            theme="light"
+            pulse={load.status === "Loading"}
+          />
+          {load.estimatedCompletion ? (
+            <Text style={styles.etaText}>{load.estimatedCompletion}</Text>
+          ) : null}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Samples</Text>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progress, { width: `${loadedPercent}%` }]} />
+          <Text style={styles.cardTitle}>Run</Text>
+          <MetricRow label="Sequencer" value={load.instrument} strong first />
+          <MetricRow label="Started" value={load.started} />
+          <MetricRow label="How it began" value={load.discovery} />
+          <MetricRow label="Confirmed" value={load.confirmed} />
+          {load.flowcellId ? (
+            <MetricRow label="Flowcell" value={load.flowcellId} />
+          ) : null}
+          {load.laneCount ? (
+            <MetricRow label="Lanes" value={`${load.laneCount}`} />
+          ) : null}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardTitleRow}>
+            <Text style={styles.cardTitle}>Samples</Text>
+            <Text style={styles.percentText}>{loadedPercent}%</Text>
           </View>
-          <MetricRow label="In the sheet" value={`${load.inSheet}`} />
-          <MetricRow label="Loaded" value={`${load.loaded}`} />
+          <SingleProgressBar
+            progress={ratio}
+            height={7}
+            color={
+              load.status === "Complete" ? LightTheme.done : LightTheme.accent
+            }
+            trackColor={LightTheme.track}
+            style={styles.progressBar}
+          />
+          <MetricRow label="In the sheet" value={`${load.inSheet}`} strong />
+          <MetricRow label="Loaded" value={`${load.loaded}`} strong />
           <MetricRow label="Missing" value={`${load.missing}`} />
         </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Credits</Text>
-          <MetricRow label="Quoted" value={load.credits.quoted} strong />
+          <MetricRow
+            label="Quoted"
+            value={load.credits.quoted}
+            strong
+            first
+          />
           <MetricRow label="Held" value={load.credits.held} strong />
           <MetricRow label="Charged" value={load.credits.charged} />
           <MetricRow label="Returned" value={load.credits.returned} />
@@ -60,55 +101,85 @@ export function LoadDetailScreen({ load }: { load: LoadDetail }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#DDE7EA" },
-  screen: { flex: 1 },
-  content: { padding: 16, paddingBottom: 30 },
-  headerCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#C9D4D6",
-    borderRadius: 18,
-    borderWidth: 1,
-    marginBottom: 12,
-    padding: 16,
+  container: {
+    backgroundColor: LightTheme.bg,
+    flex: 1,
+  },
+  screen: {
+    flex: 1,
+  },
+  content: {
+    padding: Spacing.lg,
+    paddingBottom: 34,
+  },
+  topRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: Spacing.md,
+  },
+  etaText: {
+    color: LightTheme.textSecondary,
+    fontSize: 12.5,
+    fontWeight: "500",
   },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#C9D4D6",
-    borderRadius: 18,
+    backgroundColor: LightTheme.surface,
+    borderColor: LightTheme.border,
+    borderRadius: Radii.xl,
     borderWidth: 1,
-    marginBottom: 12,
-    padding: 16,
+    marginBottom: Spacing.md,
+    padding: Spacing.lg,
   },
-  title: {
-    color: "#26383C",
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 12,
+  cardTitleRow: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   cardTitle: {
-    color: "#26383C",
+    color: LightTheme.text,
     fontSize: 17,
     fontWeight: "700",
-    marginBottom: 12,
+    letterSpacing: -0.2,
+    marginBottom: 8,
+  },
+  percentText: {
+    color: LightTheme.accent,
+    fontSize: 13,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  progressBar: {
+    marginBottom: 10,
+    marginTop: 2,
   },
   metricRow: {
     alignItems: "flex-start",
-    borderTopColor: "#EDF1F2",
-    borderTopWidth: 1,
+    borderTopColor: LightTheme.divider,
+    borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     justifyContent: "space-between",
-    minHeight: 48,
     paddingVertical: 12,
+    gap: 12,
   },
-  metricLabel: { color: "#769096", fontSize: 13, flex: 1 },
-  metricValue: { color: "#5E777D", fontSize: 13, flex: 1, textAlign: "right" },
-  metricStrong: { color: "#26383C", fontWeight: "700" },
-  progressTrack: {
-    backgroundColor: "#EEF2F3",
-    borderRadius: 5,
-    height: 8,
-    marginBottom: 4,
-    overflow: "hidden",
+  metricRowFirst: {
+    borderTopWidth: 0,
+    paddingTop: 6,
   },
-  progress: { backgroundColor: "#64A8BD", height: 8 },
+  metricLabel: {
+    color: LightTheme.textSecondary,
+    flex: 0.9,
+    fontSize: 13.5,
+  },
+  metricValue: {
+    color: LightTheme.textSecondary,
+    flex: 1.2,
+    fontSize: 13.5,
+    fontVariant: ["tabular-nums"],
+    textAlign: "right",
+  },
+  metricStrong: {
+    color: LightTheme.text,
+    fontWeight: "700",
+  },
 });

@@ -6,11 +6,16 @@ export type PipelineStep = {
   running: number;
   waiting: number;
   failed?: number;
+  duration?: string;
 };
 
 export type RunDetail = {
   id: string;
   name: string;
+  revision?: string;
+  startedAt?: string;
+  elapsed?: string;
+  sequencer?: string;
   status: "Running" | "Failed" | "Complete";
   done: number;
   running: number;
@@ -27,6 +32,8 @@ export type RunDetail = {
 
 export type AlertType = "runs" | "loads" | "samples" | "credits";
 
+export type AlertSeverity = "info" | "success" | "warning" | "error";
+
 export type AlertPayload = {
   id: string;
   type: AlertType;
@@ -35,6 +42,7 @@ export type AlertPayload = {
   body: string;
   createdAt: string;
   readAt: string | null;
+  severity?: AlertSeverity;
 };
 
 export type LoadDetail = {
@@ -45,6 +53,9 @@ export type LoadDetail = {
   started: string;
   discovery: string;
   confirmed: string;
+  flowcellId?: string;
+  laneCount?: number;
+  estimatedCompletion?: string;
   totalSamples: number;
   inSheet: number;
   loaded: number;
@@ -61,11 +72,15 @@ export type SampleStep = {
   name: string;
   status: "Complete" | "Failed";
   time: string;
+  duration?: string;
   tone: "done" | "failed";
 };
 
 export type SampleDetail = {
   id: string;
+  runId?: string;
+  runName?: string;
+  errorCode?: string;
   noticeTitle: string;
   noticeDetail: string;
   steps: SampleStep[];
