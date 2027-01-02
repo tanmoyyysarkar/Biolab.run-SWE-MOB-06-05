@@ -1,56 +1,106 @@
-# Welcome to your Expo app 👋
+# BioLab Mobile — Failed-Run Walkthrough
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile prototype built with **Expo** and **React Native** for the BioLab.run task. It walks through a failed lab run using mock data and makes sure the app still works calmly when notifications are refused on first launch.
 
-## Get started
+## Task Details
 
-1. Install dependencies
+- **Problem number:** `SWE-MOB-06-05` (about 4 hours · Seat starts February 2027)
+- **Start here:** https://biolab.run/apps/mobile
+- **Reference:** https://developer.android.com/develop/ui/views/notifications/notification-permission
+- **Problem statement:**
+  Build the failed-run walkthrough described on the BioLab mobile page: **read the alert → open the run → check the affected sample**. Use made-up data, make sure the app holds up when notifications are refused on first launch, write down the exact words the user sees, and include at least four automated tests.
+
+---
+
+## What the App Does
+
+1. **App opens on the Alerts tab** and checks notification permission once on first launch.
+2. **10 seconds after launch**, a mock backend event publishes a failed run (`R-0139`, *Somatic tumour-only*) where sample `TUM-139` stopped at **Mark duplicates**.
+   - If notifications are **allowed**, the phone shows a system notification. Tapping it opens **Run Detail** (`R-0139`).
+   - If notifications are **refused or undetermined**, no system banner is sent, a small red dot appears on the **Settings** gear icon, and the alert **still shows up inside the Alerts feed** so nothing is lost.
+3. **Read the alert** in the Alerts feed (supports `All` / `Unread` and category filters). Tapping it marks it as read and opens **Run Detail**.
+4. **Open the run (`R-0139`)** to see sample counts, pipeline steps, and the **Needs review** card for `Sample TUM-139`.
+5. **Check the affected sample (`TUM-139`)** to see the failure notice, error code (`ERR_DUP_MEM`), and the step-by-step pipeline timeline.
+
+The app also includes:
+- **Runs tab:** List of runs (`R-0141`, `R-0138`, `R-0137`, plus `R-0139` after the mock failure fires).
+- **Loads tab:** Light-themed sequencing loads (`SR-0005`, `SR-0006`) with progress bars and credit info.
+- **Settings screen:** Shows current notification permission status with a **Turn on** or **Open Settings** button, and refreshes automatically when you come back to the app.
+
+---
+
+## Automated Tests
+
+Tests are written with **Jest** (`jest-expo`) and **React Native Testing Library** in `src/notifications/MockRunScenario.test.tsx`.
+
+Run them with:
+
+```bash
+npm test
+```
+
+Included tests (5 total):
+1. Publishes the in-app run alert when first-launch notification permission is denied (checks exact text, confirms no system notification is scheduled, and confirms permission is only requested once).
+2. Schedules a system notification with the right payload when permission is already granted.
+3. Dismissing the notification-off indicator dot leaves permission denied.
+4. Refreshes notification permission automatically when the app returns to the foreground (`active`).
+5. Cancels the 10-second delayed failure alert if the provider unmounts early.
+
+---
+
+## How to Run the Project
+
+1. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Start the dev server**
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   > **Note:** On Expo Go, tapping a notification crashed the app during testing, so I switched to an Expo **development build** for testing notifications on a real device.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+3. **Build the Android APK (production profile)**
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   ```bash
+   npx eas-cli@latest build --platform android --profile production
+   ```
 
-## Get a fresh project
+4. **Type-check**
 
-When you're ready, run:
+   ```bash
+   npx tsc --noEmit
+   ```
 
-```bash
-npm run reset-project
+---
+
+## One Choice I Was Unsure About
+
+I wasn't sure whether to ask for notification permission right on first launch or wait until the user opens Settings. Asking on launch makes it easier to demonstrate the hard case (refusing immediately), while keeping the small red dot on the Settings icon avoids spamming the user with a loud banner inside the Alerts feed.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/                     # Expo Router screens (tabs, run/load/sample detail, settings)
+│   ├── (tabs)/              # Alerts, Runs, and Loads tabs
+│   ├── runs/[runId].tsx
+│   ├── loads/[loadId].tsx
+│   ├── samples/[sampleId].tsx
+│   └── settings.tsx
+├── components/              # Screen views and shared UI components
+│   ├── alerts/
+│   ├── load/
+│   ├── run/
+│   └── ui/
+├── data/                    # Mock runs, loads, alerts, samples, and mock backend
+├── navigation/              # Alert payload → route helper
+├── notifications/           # MockRunScenario provider, alert copy, and Jest tests
+└── theme/                   # Color palettes, spacing, radii, and motion tokens
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
