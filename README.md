@@ -12,6 +12,20 @@ A mobile prototype built with **Expo** and **React Native** for the BioLab.run t
 
 ---
 
+## Screen Recording (Hard Case: Notifications Refused)
+
+[![Watch the hard-case walkthrough on YouTube](https://img.youtube.com/vi/7tlTzxOIHAg/hqdefault.jpg)](https://youtube.com/shorts/7tlTzxOIHAg)
+
+Watch on YouTube: https://youtube.com/shorts/7tlTzxOIHAg
+
+---
+
+## State Flow Diagram
+
+![BioLab SWE-MOB-06-05 Screen State Flow Diagram](./Biolab-SWE-MOB-06-05-Screen_State_Flow_Diagram.png)
+
+---
+
 ## What the App Does
 
 1. **App opens on the Alerts tab** and checks notification permission once on first launch.
