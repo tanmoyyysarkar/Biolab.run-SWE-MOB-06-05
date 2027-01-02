@@ -1,20 +1,21 @@
-import * as MockBackend from "@/data/mockBackend";
 import { fetchLoadById } from "@/data/fetch";
+import * as MockBackend from "@/data/mockBackend";
 import { fetchMockAlerts } from "@/data/mockBackend";
-import { mockRunAlert } from "@/notifications/mockRunAlert";
-import { mockSequencingAlert } from "@/notifications/mockSequencingAlert";
 import { getAlertDestination } from "@/navigation/alertDestination";
+import { mockRunAlert } from "@/notifications/mockRunAlert";
 import {
-  MockRunScenarioProvider,
-  useMockRunScenario,
+    MockRunScenarioProvider,
+    useMockRunScenario,
 } from "@/notifications/MockRunScenario";
+import { mockSequencingAlert } from "@/notifications/mockSequencingAlert";
 import { afterEach, expect, jest, test } from "@jest/globals";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
 } from "@testing-library/react-native";
 import * as Notifications from "expo-notifications";
 import { AppState, Pressable, Text } from "react-native";
@@ -32,17 +33,43 @@ jest.mock("expo-notifications", () => ({
   setNotificationChannelAsync: async () => null,
   setNotificationHandler: () => undefined,
 }));
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: {
+    getItem: async () => null,
+    setItem: async () => undefined,
+    multiSet: async () => undefined,
+  },
+}));
+jest.mock("@expo/ui", () => {
+  const React = require("react");
+  const { Pressable, Text, View } = require("react-native");
+  return {
+    BottomSheet: ({ isPresented, children }: any) =>
+      isPresented ? React.createElement(View, null, children) : null,
+    Button: ({ label, onPress }: any) =>
+      React.createElement(
+        Pressable,
+        { accessibilityRole: "button", onPress },
+        React.createElement(Text, null, label),
+      ),
+    Column: ({ children }: any) => React.createElement(View, null, children),
+    Text,
+  };
+});
 
 function PermissionStatusLabel() {
   const {
     permissionStatus,
     showNotificationOffIndicator,
+    notificationPromptDialogVisible,
     acknowledgeNotificationIndicator,
   } = useMockRunScenario();
 
   return (
     <>
       <Text>{`${permissionStatus}:${showNotificationOffIndicator}`}</Text>
+      <Text>{`dialog:${notificationPromptDialogVisible}`}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={acknowledgeNotificationIndicator}
@@ -101,6 +128,12 @@ test("publishes the in-app run alert when first-launch notification permission i
       <PermissionStatusLabel />
     </MockRunScenarioProvider>,
   );
+
+  await waitFor(() => {
+    expect(screen.getByText("dialog:true")).toBeTruthy();
+  });
+
+  await fireEvent.press(screen.getByRole("button", { name: "Allow" }));
 
   await waitFor(() => {
     expect(screen.getByText("denied:true")).toBeTruthy();
@@ -348,4 +381,35 @@ test("cancels the delayed failure alert when the provider unmounts", async () =>
   expect(publishMockRunFailure).not.toHaveBeenCalled();
   expect(publishMockSequencingCompletion).not.toHaveBeenCalled();
   expect(scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+
+test("persists never ask again and closes the prompt", async () => {
+  jest.useFakeTimers();
+  jest
+    .spyOn(Notifications, "getPermissionsAsync")
+    .mockResolvedValue(undeterminedPermission);
+  const multiSet = jest.spyOn(AsyncStorage, "multiSet");
+
+  await render(
+    <MockRunScenarioProvider>
+      <PermissionStatusLabel />
+    </MockRunScenarioProvider>,
+  );
+
+  await waitFor(() => {
+    expect(screen.getByText("dialog:true")).toBeTruthy();
+  });
+
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Never ask again" }),
+  );
+
+  await waitFor(() => {
+    expect(screen.getByText("dialog:false")).toBeTruthy();
+  });
+
+  expect(multiSet).toHaveBeenCalledWith([
+    ["notificationPermissionPromptAttempted", "true"],
+    ["notificationPermissionNeverAskAgain", "true"],
+  ]);
 });

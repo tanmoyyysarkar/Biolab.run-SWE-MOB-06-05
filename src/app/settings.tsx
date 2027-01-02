@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 export default function SettingsRoute() {
   const {
     permissionStatus,
+    notificationPermissionCanAskAgain,
     enableNotifications,
     openNotificationSettings,
     acknowledgeNotificationIndicator,
@@ -60,29 +61,24 @@ export default function SettingsRoute() {
             <StatusPill label={pillProps.label} tone={pillProps.tone} compact />
           </View>
 
-          {permissionStatus === "undetermined" ? (
+          {permissionStatus !== "granted" ? (
             <Pressable
               accessibilityRole="button"
-              onPress={() => void enableNotifications()}
+              onPress={() =>
+                void (notificationPermissionCanAskAgain
+                  ? enableNotifications()
+                  : openNotificationSettings())
+              }
               style={({ pressed }) => [
                 styles.button,
                 pressed && styles.buttonPressed,
               ]}
             >
-              <Text style={styles.buttonText}>Turn on</Text>
-            </Pressable>
-          ) : null}
-
-          {permissionStatus === "denied" ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void openNotificationSettings()}
-              style={({ pressed }) => [
-                styles.button,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.buttonText}>Open Settings</Text>
+              <Text style={styles.buttonText}>
+                {notificationPermissionCanAskAgain
+                  ? "Turn on"
+                  : "Open Settings"}
+              </Text>
             </Pressable>
           ) : null}
         </View>

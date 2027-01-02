@@ -1,17 +1,19 @@
 import {
-  publishMockRunFailure,
-  publishMockSequencingCompletion,
+    publishMockRunFailure,
+    publishMockSequencingCompletion,
 } from "@/data/mockBackend";
 import type { AlertPayload } from "@/data/types";
+import { BottomSheet, Button, Column, Text } from "@expo/ui";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
 import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type PropsWithChildren,
+    createContext,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    type PropsWithChildren,
 } from "react";
 import { AppState, Platform } from "react-native";
 
@@ -23,11 +25,19 @@ export type NotificationPermissionStatus =
 
 type MockScenarioContextValue = {
   permissionStatus: NotificationPermissionStatus;
+  notificationPermissionCanAskAgain: boolean;
+  notificationPromptDialogVisible: boolean;
   showNotificationOffIndicator: boolean;
   enableNotifications: () => Promise<void>;
   openNotificationSettings: () => Promise<void>;
   acknowledgeNotificationIndicator: () => void;
+  allowNotificationPrompt: () => Promise<void>;
+  denyNotificationPrompt: () => Promise<void>;
+  neverAskNotificationPrompt: () => Promise<void>;
 };
+
+const PROMPT_ATTEMPTED_KEY = "notificationPermissionPromptAttempted";
+const NEVER_ASK_KEY = "notificationPermissionNeverAskAgain";
 
 const MockScenarioContext = createContext<MockScenarioContextValue | null>(
   null,
@@ -57,9 +67,15 @@ const mapPermissionStatus = (
 export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   const [permissionStatus, setPermissionStatus] =
     useState<NotificationPermissionStatus>("loading");
+  const [
+    notificationPermissionCanAskAgain,
+    setNotificationPermissionCanAskAgain,
+  ] = useState(true);
+  const [notificationPromptDialogVisible, setNotificationPromptDialogVisible] =
+    useState(false);
   const [showNotificationOffIndicator, setShowNotificationOffIndicator] =
     useState(false);
-  const hasRequestedOnLaunch = useRef(false);
+  const hasPromptDialogOpenedOnLaunch = useRef(false);
 
   const presentMockNotification = async (alert: AlertPayload) => {
     const permissions = await Notifications.getPermissionsAsync();
@@ -105,16 +121,49 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
   ) => {
     const { status, showIndicator } = mapPermissionStatus(result);
     setPermissionStatus(status);
+    setNotificationPermissionCanAskAgain(result.canAskAgain);
     setShowNotificationOffIndicator(showIndicator);
-  };
-
-  const enableNotifications = async () => {
-    const result = await Notifications.requestPermissionsAsync();
-    applyPermissionResult(result);
   };
 
   const openNotificationSettings = async () => {
     await Linking.openSettings();
+  };
+
+  const requestNotifications = async () => {
+    await AsyncStorage.setItem(PROMPT_ATTEMPTED_KEY, "true");
+    setNotificationPromptDialogVisible(false);
+
+    if (notificationPermissionCanAskAgain) {
+      const result = await Notifications.requestPermissionsAsync();
+      applyPermissionResult(result);
+    } else {
+      await openNotificationSettings();
+    }
+  };
+
+  const enableNotifications = async () => {
+    if (notificationPermissionCanAskAgain) {
+      await requestNotifications();
+    } else {
+      await openNotificationSettings();
+    }
+  };
+
+  const allowNotificationPrompt = async () => {
+    await requestNotifications();
+  };
+
+  const denyNotificationPrompt = async () => {
+    await AsyncStorage.setItem(PROMPT_ATTEMPTED_KEY, "true");
+    setNotificationPromptDialogVisible(false);
+  };
+
+  const neverAskNotificationPrompt = async () => {
+    await AsyncStorage.multiSet([
+      [PROMPT_ATTEMPTED_KEY, "true"],
+      [NEVER_ASK_KEY, "true"],
+    ]);
+    setNotificationPromptDialogVisible(false);
   };
 
   const acknowledgeNotificationIndicator = () => {
@@ -132,19 +181,26 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
         });
       }
 
-      let result = await Notifications.getPermissionsAsync();
+      const [result, promptAttempted, neverAskAgain] = await Promise.all([
+        Notifications.getPermissionsAsync(),
+        AsyncStorage.getItem(PROMPT_ATTEMPTED_KEY),
+        AsyncStorage.getItem(NEVER_ASK_KEY),
+      ]);
       if (!mounted) return;
 
-      if (
-        !hasRequestedOnLaunch.current &&
-        result.status === Notifications.PermissionStatus.UNDETERMINED
-      ) {
-        hasRequestedOnLaunch.current = true;
-        result = await Notifications.requestPermissionsAsync();
-        if (!mounted) return;
-      }
-
       applyPermissionResult(result);
+
+      const shouldPresentPrompt =
+        !result.granted &&
+        promptAttempted !== "true" &&
+        neverAskAgain !== "true" &&
+        result.canAskAgain &&
+        !hasPromptDialogOpenedOnLaunch.current;
+
+      if (shouldPresentPrompt) {
+        hasPromptDialogOpenedOnLaunch.current = true;
+        setNotificationPromptDialogVisible(true);
+      }
     };
 
     void refreshPermission();
@@ -166,13 +222,54 @@ export function MockRunScenarioProvider({ children }: PropsWithChildren) {
     <MockScenarioContext.Provider
       value={{
         permissionStatus,
+        notificationPermissionCanAskAgain,
+        notificationPromptDialogVisible,
         showNotificationOffIndicator,
         enableNotifications,
         openNotificationSettings,
         acknowledgeNotificationIndicator,
+        allowNotificationPrompt,
+        denyNotificationPrompt,
+        neverAskNotificationPrompt,
       }}
     >
       {children}
+      <BottomSheet
+        isPresented={notificationPromptDialogVisible}
+        onDismiss={() => void denyNotificationPrompt()}
+        showDragIndicator
+        snapPoints={["half"]}
+      >
+        <Column spacing={12}>
+          <Text
+            textStyle={{ color: "#E7EEEB", fontSize: 20, fontWeight: "700" }}
+          >
+            Enable notifications?
+          </Text>
+          <Text textStyle={{ color: "#A9BABB", fontSize: 14 }}>
+            Get alerts when a lab run fails or a sequencing load completes.
+          </Text>
+          <Column spacing={8}>
+            <Button
+              label={
+                notificationPermissionCanAskAgain ? "Allow" : "Open Settings"
+              }
+              variant="filled"
+              onPress={() => void allowNotificationPrompt()}
+            />
+            <Button
+              label="Deny"
+              variant="outlined"
+              onPress={() => void denyNotificationPrompt()}
+            />
+            <Button
+              label="Never ask again"
+              variant="text"
+              onPress={() => void neverAskNotificationPrompt()}
+            />
+          </Column>
+        </Column>
+      </BottomSheet>
     </MockScenarioContext.Provider>
   );
 }
